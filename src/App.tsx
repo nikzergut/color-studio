@@ -13,11 +13,10 @@ import { Slider } from "./components/Slider";
 import { PhotoPalette } from "./components/PhotoPalette";
 import {
   BookmarkIcon,
-  CopyIcon,
   DiceIcon,
   ExportIcon,
-  SparkleIcon,
 } from "./components/Icons";
+import { HarmonyPalettePanel } from "./components/HarmonyPalettePanel";
 import { SavedPalettesPanel } from "./components/SavedPalettesPanel";
 import { useI18n } from "./i18n";
 import {
@@ -36,8 +35,6 @@ import {
 } from "./lib/color";
 import {
   generatePalette,
-  HARMONIES,
-  harmonyLabelKey,
   type HarmonyId,
 } from "./lib/harmonies";
 import { extractPalette, type PaletteColor } from "./lib/imagePalette";
@@ -452,66 +449,14 @@ export default function App() {
             aria-labelledby="tab-harmony"
             hidden={mode !== "harmony"}
           >
-            <div className="harmony-chips">
-              {HARMONIES.map((item) => (
-                <span className="chip-wrap" key={item.id}>
-                  <button
-                    className={`chip ${harmony === item.id ? "chip--active" : ""}`}
-                    onClick={() => setHarmony(item.id)}
-                    aria-describedby={`chip-tip-${item.id}`}
-                  >
-                    {t(item.labelKey)}
-                  </button>
-                  <span
-                    className="chip-tooltip"
-                    id={`chip-tip-${item.id}`}
-                    role="tooltip"
-                  >
-                    <strong>
-                      {t(item.labelKey)} · {t(item.hintKey)}
-                    </strong>
-                    {t(item.descKey)}
-                  </span>
-                </span>
-              ))}
-            </div>
-
-            <div className="swatches">
-              {paletteHex.map((color, index) => (
-                <div
-                  className="swatch"
-                  key={`${index}-${color}`}
-                  style={{ background: color, color: readableTextColor(color) }}
-                >
-                  <button
-                    className="swatch__main"
-                    onClick={() => setHsl(palette[index])}
-                    title={t("swatch.setBase")}
-                  >
-                    <span className="swatch__index">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="swatch__info">
-                      <strong>{color}</strong>
-                      <small>{formatRgb(hslToRgb(palette[index]))}</small>
-                    </span>
-                  </button>
-                  <button
-                    className="swatch__copy"
-                    onClick={() => void copyText(color, t("toast.copied", { hex: color }))}
-                    title={t("swatch.copy")}
-                    aria-label={t("swatch.copy")}
-                  >
-                    <CopyIcon />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="palette-note">
-              <SparkleIcon />
-              <span>
-                {t("palette.note", { scheme: t(harmonyLabelKey(harmony)) })}
-              </span>
-            </div>
+            <HarmonyPalettePanel
+              harmony={harmony}
+              palette={palette}
+              paletteHex={paletteHex}
+              onHarmonyChange={setHarmony}
+              onPickBase={setHsl}
+              onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
+            />
           </div>
 
           <div
