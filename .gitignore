@@ -26,6 +26,7 @@ dist-ssr
 # Local-only docs / agent files (not for GitHub)
 AGENTS.md
 PLAN.md
+TODO.md
 BRIEF.md
 brief.md
 audit/
