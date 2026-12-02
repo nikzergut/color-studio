@@ -8,6 +8,7 @@
 import { copyToClipboard } from "./lib/clipboard";
 import { useToast } from "./hooks/useToast";
 import { usePhotoPalette } from "./hooks/usePhotoPalette";
+import { useSavedPalettes } from "./hooks/useSavedPalettes";
 import { ColorWheel } from "./components/ColorWheel";
 import { SvSquare } from "./components/SvSquare";
 import { Slider } from "./components/Slider";
@@ -36,7 +37,6 @@ import {
 } from "./lib/harmonies";
 import {
   normalizeHarmony,
-  normalizeSavedPalettes,
   type SavedPalette,
 } from "./lib/savedPalettes";
 import { createId, storageGet, storageSet } from "./lib/storage";
@@ -64,9 +64,7 @@ export default function App() {
   const { t } = useI18n();
   const [hsl, setHsl] = useState<Hsl>(loadInitialHsl);
   const [harmony, setHarmony] = useState<HarmonyId>(loadInitialHarmony);
-  const [savedPalettes, setSavedPalettes] = useState<SavedPalette[]>(() =>
-    normalizeSavedPalettes(storageGet<unknown>(STORAGE.saved, [])),
-  );
+  const { savedPalettes, addPalette, removePalette } = useSavedPalettes();
   const [mode, setMode] = useState<PaletteMode>("harmony");
   const [hexInput, setHexInput] = useState(() => hslToHex(loadInitialHsl()));
   const { toast, showToast } = useToast();
@@ -94,7 +92,6 @@ export default function App() {
   useEffect(() => setHexInput(hex), [hex]);
   useEffect(() => storageSet(STORAGE.color, hex), [hex]);
   useEffect(() => storageSet(STORAGE.harmony, harmony), [harmony]);
-  useEffect(() => storageSet(STORAGE.saved, savedPalettes), [savedPalettes]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {
@@ -127,16 +124,13 @@ export default function App() {
       showToast(t("toast.duplicate"));
       return;
     }
-    setSavedPalettes((items) => [
-      {
-        id: createId(),
-        colors: paletteHex,
-        harmony,
-        base: hsl,
-        createdAt: Date.now(),
-      },
-      ...items,
-    ]);
+    addPalette({
+      id: createId(),
+      colors: paletteHex,
+      harmony,
+      base: hsl,
+      createdAt: Date.now(),
+    });
     showToast(t("toast.saved"));
   }
 
@@ -155,18 +149,15 @@ export default function App() {
       return;
     }
 
-    setSavedPalettes((items) => [
-      {
-        id: createId(),
-        colors,
-        shares: photoPalette.map((color) => color.share),
-        harmony: null,
-        source: "photo",
-        base: hexToHsl(colors[0]) ?? undefined,
-        createdAt: Date.now(),
-      },
-      ...items,
-    ]);
+    addPalette({
+      id: createId(),
+      colors,
+      shares: photoPalette.map((color) => color.share),
+      harmony: null,
+      source: "photo",
+      base: hexToHsl(colors[0]) ?? undefined,
+      createdAt: Date.now(),
+    });
     showToast(t("toast.photoSaved"));
   }
 
@@ -424,9 +415,7 @@ export default function App() {
           <SavedPalettesPanel
             palettes={savedPalettes}
             onLoad={loadPalette}
-            onDelete={(id) =>
-              setSavedPalettes((items) => items.filter((item) => item.id !== id))
-            }
+            onDelete={removePalette}
           />
         </section>
       </main>
