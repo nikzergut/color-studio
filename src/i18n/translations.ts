@@ -1,4 +1,5 @@
 export const ru = {
+  "app.title": "Color Studio — гармонии цвета",
   "brand.subtitle": "Гармонии цвета для дизайна",
 
   "language.switch": "Язык интерфейса",
@@ -41,6 +42,7 @@ export const ru = {
   "wheel.aria": "Цветовое колесо: перетащите, чтобы выбрать оттенок",
   "sv.title": "Насыщенность / яркость",
   "sv.aria": "Насыщенность и яркость",
+  "sv.valuetext": "Насыщенность {s}%, яркость {v}%",
 
   "preview.label": "Как выглядит текст",
   "preview.contrast": "контраст с белым {value}:1",
@@ -111,6 +113,7 @@ export const ru = {
 export type TranslationKey = keyof typeof ru;
 
 export const en: Record<TranslationKey, string> = {
+  "app.title": "Color Studio — color harmonies",
   "brand.subtitle": "Color harmonies for design",
 
   "language.switch": "Interface language",
@@ -153,6 +156,7 @@ export const en: Record<TranslationKey, string> = {
   "wheel.aria": "Color wheel: drag to pick a hue",
   "sv.title": "Saturation / brightness",
   "sv.aria": "Saturation and brightness",
+  "sv.valuetext": "Saturation {s}%, brightness {v}%",
 
   "preview.label": "How the text looks",
   "preview.contrast": "contrast with white {value}:1",

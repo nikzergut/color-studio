@@ -41,6 +41,11 @@ import {
   type HarmonyId,
 } from "./lib/harmonies";
 import { extractPalette, type PaletteColor } from "./lib/imagePalette";
+import {
+  normalizeHarmony,
+  normalizeSavedPalettes,
+  type SavedPalette,
+} from "./lib/savedPalettes";
 import { createId, storageGet, storageSet } from "./lib/storage";
 import type { PhotoImage } from "./lib/image";
 import type { Language } from "./i18n";
@@ -56,24 +61,13 @@ const LANGUAGES: Language[] = ["ru", "en"];
 
 type PaletteMode = "harmony" | "photo";
 
-type SavedPalette = {
-  id: string;
-  colors: string[];
-  harmony: HarmonyId | null;
-  shares?: number[];
-  source?: "photo";
-  base?: Hsl;
-  createdAt: number;
-};
-
 function loadInitialHsl(): Hsl {
   const stored = storageGet<string | null>(STORAGE.color, null);
   return (stored && hexToHsl(stored)) || { h: 262, s: 78, l: 58 };
 }
 
 function loadInitialHarmony(): HarmonyId {
-  const stored = storageGet<HarmonyId>(STORAGE.harmony, "complementary");
-  return HARMONIES.some((item) => item.id === stored) ? stored : "complementary";
+  return normalizeHarmony(storageGet<unknown>(STORAGE.harmony, "complementary"));
 }
 
 export default function App() {
@@ -81,7 +75,7 @@ export default function App() {
   const [hsl, setHsl] = useState<Hsl>(loadInitialHsl);
   const [harmony, setHarmony] = useState<HarmonyId>(loadInitialHarmony);
   const [savedPalettes, setSavedPalettes] = useState<SavedPalette[]>(() =>
-    storageGet<SavedPalette[]>(STORAGE.saved, []),
+    normalizeSavedPalettes(storageGet<unknown>(STORAGE.saved, [])),
   );
   const [mode, setMode] = useState<PaletteMode>("harmony");
   const [photoImage, setPhotoImage] = useState<PhotoImage | null>(null);
@@ -619,7 +613,14 @@ export default function App() {
         <span>{t("footer.hint", { key: "R" })}</span>
       </footer>
 
-      <div className={`toast ${toast ? "toast--visible" : ""}`}>{toast}</div>
+      <div
+        className={`toast ${toast ? "toast--visible" : ""}`}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {toast}
+      </div>
     </div>
   );
 }
