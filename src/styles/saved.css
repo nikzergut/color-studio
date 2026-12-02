@@ -1,0 +1,122 @@
+.saved {
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.saved__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saved__head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.saved__head span {
+  font-size: 10px;
+  color: #8e97ac;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.saved__empty {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #7f879a;
+}
+
+.saved__list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.saved__list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.saved__list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.saved-item__colors {
+  display: flex;
+  flex: none;
+  width: 92px;
+  height: 22px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.saved-item__colors span {
+  flex: 1;
+}
+
+.saved-item__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-item__meta strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.saved-item__meta small {
+  display: block;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 9px;
+  color: #858ea3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.045);
+  color: #c8cfdd;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.icon-btn--danger:hover {
+  background: #ff5d6c;
+  color: #fff;
+}

@@ -1,0 +1,94 @@
+@media (max-width: 1080px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    padding: 18px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .saved__list {
+    flex: none;
+    overflow: visible;
+  }
+
+  .wheel {
+    flex-basis: 290px;
+  }
+}
+
+@media (pointer: coarse) {
+  .swatch__copy {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .picker {
+    flex-direction: column;
+  }
+
+  .picker__side {
+    max-width: none;
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .sv-square-wrap,
+  .preview {
+    flex: 1;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 330px;
+  }
+
+  .values {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-controls {
+    flex-wrap: wrap;
+  }
+
+  .photo-work--split {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .photo-work--split .photo-drop {
+    height: clamp(130px, 22vh, 210px);
+  }
+
+  .photo-list {
+    max-height: 168px;
+  }
+
+  .photo-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
