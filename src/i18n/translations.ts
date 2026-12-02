@@ -13,8 +13,29 @@ export const ru = {
 
   "section.color": "01 / Выбор цвета",
   "section.harmony": "02 / Гармонии",
+  "section.photo": "02 / Из фото",
   "title.colorWheel": "Цветовое колесо",
   "title.palette": "Палитра",
+  "title.photo": "Палитра из фото",
+
+  "mode.label": "Режим палитры",
+  "mode.harmony": "Гармонии",
+  "mode.photo": "Из фото",
+
+  "photo.emptyTitle": "Перетащите фото сюда",
+  "photo.emptyHint": "Или нажмите, чтобы выбрать файл. Подойдут PNG, JPG, WebP и GIF.",
+  "photo.pasteHint": "Можно вставить из буфера обмена: Ctrl+V",
+  "photo.upload": "Выбрать фото",
+  "photo.replace": "Другое фото",
+  "photo.remove": "Убрать",
+  "photo.count": "Цветов:",
+  "photo.pickHint": "Кликните по фото, чтобы взять цвет",
+  "photo.share": "{value}% снимка",
+  "photo.save": "Сохранить",
+  "photo.emptyPalette": "Загрузите фото — здесь появятся его главные цвета.",
+  "photo.loading": "Открываем фото…",
+  "photo.errorType": "Это не файл изображения.",
+  "photo.errorRead": "Не удалось открыть изображение. Попробуйте PNG или JPG.",
 
   "wheel.selected": "ВЫБРАННЫЙ ЦВЕТ",
   "wheel.aria": "Цветовое колесо: перетащите, чтобы выбрать оттенок",
@@ -38,6 +59,7 @@ export const ru = {
 
   "saved.title": "Сохранённые палитры",
   "saved.empty": "Пока пусто. Нажмите «Сохранить», чтобы добавить текущую палитру.",
+  "saved.photo": "Из фото",
 
   "footer.brand": "Color Studio · Tauri",
   "footer.hint": "Подсказка: клавиша {key} — случайная палитра",
@@ -50,6 +72,11 @@ export const ru = {
   "toast.loaded": "Палитра загружена",
   "toast.copied": "{hex} скопирован",
   "toast.copyFailed": "Не удалось скопировать",
+  "toast.photoEmpty": "Сначала загрузите фото",
+  "toast.photoSaved": "Палитра из фото сохранена",
+  "toast.photoLoaded": "Палитра из фото загружена",
+  "toast.photoReady": "Палитра собрана из фото",
+  "toast.picked": "{hex} выбран как базовый",
 
   "harmony.complementary.label": "Комплиментарные",
   "harmony.complementary.hint": "180° · контраст",
@@ -98,8 +125,29 @@ export const en: Record<TranslationKey, string> = {
 
   "section.color": "01 / Pick a color",
   "section.harmony": "02 / Harmonies",
+  "section.photo": "02 / From photo",
   "title.colorWheel": "Color wheel",
   "title.palette": "Palette",
+  "title.photo": "Palette from photo",
+
+  "mode.label": "Palette mode",
+  "mode.harmony": "Harmonies",
+  "mode.photo": "From photo",
+
+  "photo.emptyTitle": "Drop a photo here",
+  "photo.emptyHint": "Or click to choose a file. PNG, JPG, WebP and GIF work.",
+  "photo.pasteHint": "You can also paste from the clipboard: Ctrl+V",
+  "photo.upload": "Choose photo",
+  "photo.replace": "Replace photo",
+  "photo.remove": "Remove",
+  "photo.count": "Colors:",
+  "photo.pickHint": "Click the photo to pick a color",
+  "photo.share": "{value}% of photo",
+  "photo.save": "Save",
+  "photo.emptyPalette": "Load a photo and its main colors will appear here.",
+  "photo.loading": "Opening photo…",
+  "photo.errorType": "That is not an image file.",
+  "photo.errorRead": "Could not open the image. Try PNG or JPG.",
 
   "wheel.selected": "SELECTED COLOR",
   "wheel.aria": "Color wheel: drag to pick a hue",
@@ -123,6 +171,7 @@ export const en: Record<TranslationKey, string> = {
 
   "saved.title": "Saved palettes",
   "saved.empty": "Nothing here yet. Click “Save” to add the current palette.",
+  "saved.photo": "From photo",
 
   "footer.brand": "Color Studio · Tauri",
   "footer.hint": "Tip: press {key} for a random palette",
@@ -135,6 +184,11 @@ export const en: Record<TranslationKey, string> = {
   "toast.loaded": "Palette loaded",
   "toast.copied": "{hex} copied",
   "toast.copyFailed": "Could not copy",
+  "toast.photoEmpty": "Load a photo first",
+  "toast.photoSaved": "Photo palette saved",
+  "toast.photoLoaded": "Photo palette loaded",
+  "toast.photoReady": "Palette built from the photo",
+  "toast.picked": "{hex} set as the base color",
 
   "harmony.complementary.label": "Complementary",
   "harmony.complementary.hint": "180° · high contrast",

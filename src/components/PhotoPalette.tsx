@@ -1,0 +1,288 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent as ReactDragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
+import { useI18n } from "../i18n";
+import { rgbToHex, type Rgb } from "../lib/color";
+import { loadImageFile, type PhotoImage } from "../lib/image";
+import type { PaletteColor } from "../lib/imagePalette";
+import {
+  BookmarkIcon,
+  CopyIcon,
+  PhotoIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./Icons";
+
+type Props = {
+  image: PhotoImage | null;
+  palette: PaletteColor[];
+  count: number;
+  active: boolean;
+  onImageLoaded: (image: PhotoImage, pixels: Rgb[]) => void;
+  onImageClear: () => void;
+  onCountChange: (count: number) => void;
+  onPickColor: (hex: string) => void;
+  onSave: () => void;
+  onCopy: (hex: string) => void;
+};
+
+export function PhotoPalette({
+  image,
+  palette,
+  count,
+  active,
+  onImageLoaded,
+  onImageClear,
+  onCountChange,
+  onPickColor,
+  onSave,
+  onCopy,
+}: Props) {
+  const { t } = useI18n();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openPicker = () => inputRef.current?.click();
+
+  const handleFile = useCallback(
+    async (file: File | null | undefined) => {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        setError(t("photo.errorType"));
+        return;
+      }
+
+      setError(null);
+      setLoading(true);
+      try {
+        const loaded = await loadImageFile(file);
+        onImageLoaded(loaded.image, loaded.pixels);
+      } catch {
+        setError(t("photo.errorRead"));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [onImageLoaded, t],
+  );
+
+  useEffect(() => {
+    if (!active) return;
+    const onPaste = (event: ClipboardEvent) => {
+      const file = Array.from(event.clipboardData?.files ?? []).find((item) =>
+        item.type.startsWith("image/"),
+      );
+      if (!file) return;
+      event.preventDefault();
+      void handleFile(file);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [active, handleFile]);
+
+  useEffect(() => {
+    if (!active) return;
+    const prevent = (event: DragEvent) => event.preventDefault();
+    window.addEventListener("dragover", prevent);
+    window.addEventListener("drop", prevent);
+    return () => {
+      window.removeEventListener("dragover", prevent);
+      window.removeEventListener("drop", prevent);
+    };
+  }, [active]);
+
+  const handleDrop = (event: ReactDragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    void handleFile(event.dataTransfer.files?.[0]);
+  };
+
+  const sampleColor = (event: ReactMouseEvent<HTMLImageElement>) => {
+    if (!image) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const ratio = image.width / image.height;
+
+    let width = rect.width;
+    let height = width / ratio;
+    if (height > rect.height) {
+      height = rect.height;
+      width = height * ratio;
+    }
+
+    const x = event.clientX - rect.left - (rect.width - width) / 2;
+    const y = event.clientY - rect.top - (rect.height - height) / 2;
+    if (x < 0 || y < 0 || x > width || y > height) return;
+
+    const px = Math.min(image.width - 1, Math.floor((x / width) * image.width));
+    const py = Math.min(image.height - 1, Math.floor((y / height) * image.height));
+    const offset = (py * image.width + px) * 4;
+    const data = image.data.data;
+
+    onPickColor(
+      rgbToHex({ r: data[offset], g: data[offset + 1], b: data[offset + 2] }),
+    );
+  };
+
+  return (
+    <div className="photo-panel">
+      <input
+        ref={inputRef}
+        className="photo-input"
+        type="file"
+        accept="image/*"
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          void handleFile(file);
+        }}
+      />
+
+      <div className={`photo-work${image ? " photo-work--split" : ""}`}>
+        <div
+          className={`photo-drop${image ? " photo-drop--filled" : ""}${dragging ? " is-dragging" : ""}`}
+          {...(image
+            ? {}
+            : {
+                role: "button",
+                tabIndex: 0,
+                "aria-label": t("photo.upload"),
+                onClick: openPicker,
+                onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  openPicker();
+                },
+              })}
+          onDragEnter={() => setDragging(true)}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(event) => {
+            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+            setDragging(false);
+          }}
+          onDrop={handleDrop}
+        >
+          {image ? (
+            <>
+              <img
+                className="photo-drop__image"
+                src={image.url}
+                alt={t("title.photo")}
+                draggable={false}
+                onClick={sampleColor}
+              />
+              <span className="photo-drop__hint">{t("photo.pickHint")}</span>
+            </>
+          ) : (
+            <div className="photo-drop__empty">
+              <span className="photo-drop__icon">
+                <PhotoIcon size={26} />
+              </span>
+              <strong>{t("photo.emptyTitle")}</strong>
+              <span>{t("photo.emptyHint")}</span>
+              <span className="photo-drop__paste">{t("photo.pasteHint")}</span>
+            </div>
+          )}
+          {loading && (
+            <span className="photo-drop__loading">{t("photo.loading")}</span>
+          )}
+        </div>
+
+        {palette.length > 0 && (
+          <div className="photo-list" aria-label={t("title.photo")}>
+            {palette.map(({ hex, share }, index) => (
+              <div className="photo-row" key={`${index}-${hex}`}>
+                <button
+                  className="photo-row__main"
+                  onClick={() => onPickColor(hex)}
+                  title={t("swatch.setBase")}
+                >
+                  <span
+                    className="photo-row__dot"
+                    style={{ background: hex }}
+                    aria-hidden="true"
+                  />
+                  <span className="photo-row__hex">{hex}</span>
+                  {share > 0 && (
+                    <span className="photo-row__share">
+                      {t("photo.share", { value: Math.round(share * 100) })}
+                    </span>
+                  )}
+                </button>
+                <button
+                  className="photo-row__copy"
+                  onClick={() => onCopy(hex)}
+                  title={t("swatch.copy")}
+                  aria-label={t("swatch.copy")}
+                >
+                  <CopyIcon size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <p className="photo-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <div className="photo-controls">
+        {image ? (
+          <label className="photo-count">
+            <span>{t("photo.count")}</span>
+            <input
+              type="range"
+              min={3}
+              max={10}
+              value={count}
+              onChange={(event) => onCountChange(Number(event.target.value))}
+            />
+            <strong>{count}</strong>
+          </label>
+        ) : palette.length === 0 ? (
+          <span className="photo-controls__hint">{t("photo.emptyPalette")}</span>
+        ) : null}
+
+        <div className="photo-actions">
+          <button
+            type="button"
+            className="btn btn--ghost btn--small"
+            onClick={openPicker}
+          >
+            <UploadIcon /> {image ? t("photo.replace") : t("photo.upload")}
+          </button>
+          {image && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={onImageClear}
+            >
+              <TrashIcon /> {t("photo.remove")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn--primary btn--small"
+            onClick={onSave}
+            disabled={palette.length === 0}
+          >
+            <BookmarkIcon /> {t("photo.save")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

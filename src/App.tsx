@@ -9,6 +9,7 @@ import { writeText as writeNativeText } from "@tauri-apps/plugin-clipboard-manag
 import { ColorWheel } from "./components/ColorWheel";
 import { SvSquare } from "./components/SvSquare";
 import { Slider } from "./components/Slider";
+import { PhotoPalette } from "./components/PhotoPalette";
 import {
   BookmarkIcon,
   CheckIcon,
@@ -31,6 +32,7 @@ import {
   randomHsl,
   readableTextColor,
   type Hsl,
+  type Rgb,
 } from "./lib/color";
 import {
   generatePalette,
@@ -38,7 +40,9 @@ import {
   harmonyLabelKey,
   type HarmonyId,
 } from "./lib/harmonies";
+import { extractPalette, type PaletteColor } from "./lib/imagePalette";
 import { createId, storageGet, storageSet } from "./lib/storage";
+import type { PhotoImage } from "./lib/image";
 import type { Language } from "./i18n";
 import "./App.css";
 
@@ -50,10 +54,14 @@ const STORAGE = {
 
 const LANGUAGES: Language[] = ["ru", "en"];
 
+type PaletteMode = "harmony" | "photo";
+
 type SavedPalette = {
   id: string;
   colors: string[];
-  harmony: HarmonyId;
+  harmony: HarmonyId | null;
+  shares?: number[];
+  source?: "photo";
   base?: Hsl;
   createdAt: number;
 };
@@ -75,6 +83,11 @@ export default function App() {
   const [savedPalettes, setSavedPalettes] = useState<SavedPalette[]>(() =>
     storageGet<SavedPalette[]>(STORAGE.saved, []),
   );
+  const [mode, setMode] = useState<PaletteMode>("harmony");
+  const [photoImage, setPhotoImage] = useState<PhotoImage | null>(null);
+  const [photoPixels, setPhotoPixels] = useState<Rgb[]>([]);
+  const [photoPalette, setPhotoPalette] = useState<PaletteColor[]>([]);
+  const [photoCount, setPhotoCount] = useState(6);
   const [hexInput, setHexInput] = useState(() => hslToHex(loadInitialHsl()));
   const [toast, setToast] = useState<string | null>(null);
 
@@ -88,6 +101,11 @@ export default function App() {
   useEffect(() => storageSet(STORAGE.color, hex), [hex]);
   useEffect(() => storageSet(STORAGE.harmony, harmony), [harmony]);
   useEffect(() => storageSet(STORAGE.saved, savedPalettes), [savedPalettes]);
+  useEffect(() => {
+    if (!photoImage) return;
+    const { url } = photoImage;
+    return () => URL.revokeObjectURL(url);
+  }, [photoImage]);
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 1900);
@@ -131,6 +149,35 @@ export default function App() {
     setToast(t("toast.random"));
   }, [t]);
 
+  const handlePhotoLoaded = useCallback(
+    (image: PhotoImage, pixels: Rgb[]) => {
+      setPhotoImage(image);
+      setPhotoPixels(pixels);
+      setPhotoPalette(extractPalette(pixels, photoCount));
+      setToast(t("toast.photoReady"));
+    },
+    [photoCount, t],
+  );
+
+  function clearPhoto() {
+    setPhotoImage(null);
+    setPhotoPixels([]);
+    setPhotoPalette([]);
+  }
+
+  function changePhotoCount(next: number) {
+    setPhotoCount(next);
+    if (photoPixels.length > 0) {
+      setPhotoPalette(extractPalette(photoPixels, next));
+    }
+  }
+
+  function pickPhotoColor(color: string) {
+    const parsed = hexToHsl(color);
+    if (parsed) setHsl(parsed);
+    setToast(t("toast.picked", { hex: color }));
+  }
+
   function commitHex() {
     const parsed = hexToHsl(hexInput);
     if (parsed) {
@@ -141,7 +188,7 @@ export default function App() {
     }
   }
 
-  function savePalette() {
+  function saveHarmonyPalette() {
     const duplicate = savedPalettes.some(
       (item) => item.harmony === harmony && item.colors.join() === paletteHex.join(),
     );
@@ -162,15 +209,81 @@ export default function App() {
     setToast(t("toast.saved"));
   }
 
-  function exportCss() {
-    const css = `:root {\n${paletteHex.map((color, index) => `  --color-${index + 1}: ${color};`).join("\n")}\n}`;
+  function savePhotoPalette() {
+    if (photoPalette.length === 0) {
+      setToast(t("toast.photoEmpty"));
+      return;
+    }
+
+    const colors = photoPalette.map((color) => color.hex);
+    const duplicate = savedPalettes.some(
+      (item) => item.source === "photo" && item.colors.join() === colors.join(),
+    );
+    if (duplicate) {
+      setToast(t("toast.duplicate"));
+      return;
+    }
+
+    setSavedPalettes((items) => [
+      {
+        id: createId(),
+        colors,
+        shares: photoPalette.map((color) => color.share),
+        harmony: null,
+        source: "photo",
+        base: hexToHsl(colors[0]) ?? undefined,
+        createdAt: Date.now(),
+      },
+      ...items,
+    ]);
+    setToast(t("toast.photoSaved"));
+  }
+
+  function savePalette() {
+    if (mode === "photo") {
+      savePhotoPalette();
+    } else {
+      saveHarmonyPalette();
+    }
+  }
+
+  function exportCss(colors: string[]) {
+    if (colors.length === 0) {
+      setToast(t("toast.photoEmpty"));
+      return;
+    }
+    const css = `:root {\n${colors.map((color, index) => `  --color-${index + 1}: ${color};`).join("\n")}\n}`;
     void copyText(css, t("toast.css"));
   }
 
+  function exportActiveCss() {
+    exportCss(
+      mode === "photo" ? photoPalette.map((color) => color.hex) : paletteHex,
+    );
+  }
+
   function loadPalette(saved: SavedPalette) {
+    if (saved.source === "photo") {
+      setMode("photo");
+      setPhotoImage(null);
+      setPhotoPixels([]);
+      setPhotoCount(Math.min(10, Math.max(3, saved.colors.length)));
+      setPhotoPalette(
+        saved.colors.map((hex, index) => ({
+          hex,
+          share: saved.shares?.[index] ?? 1 / saved.colors.length,
+        })),
+      );
+      const base = saved.base ?? hexToHsl(saved.colors[0] ?? "");
+      if (base) setHsl(base);
+      setToast(t("toast.photoLoaded"));
+      return;
+    }
+
     const base = saved.base ?? hexToHsl(saved.colors[2]);
     if (base) setHsl(base);
-    setHarmony(saved.harmony);
+    setHarmony(saved.harmony ?? "complementary");
+    setMode("harmony");
     setToast(t("toast.loaded"));
   }
 
@@ -178,13 +291,19 @@ export default function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
-      if (event.key.toLowerCase() === "r" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (
+        mode === "harmony" &&
+        event.key.toLowerCase() === "r" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
         randomize();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [randomize]);
+  }, [mode, randomize]);
 
   const themeStyle = {
     "--accent": hex,
@@ -217,7 +336,7 @@ export default function App() {
           <button className="btn btn--ghost" onClick={savePalette}>
             <BookmarkIcon /> {t("action.save")}
           </button>
-          <button className="btn btn--ghost" onClick={exportCss}>
+          <button className="btn btn--ghost" onClick={exportActiveCss}>
             <ExportIcon /> {t("action.exportCss")}
           </button>
         </div>
@@ -316,72 +435,135 @@ export default function App() {
         <section className="card palette-card">
           <div className="section-head section-head--row">
             <div>
-              <span className="eyebrow">{t("section.harmony")}</span>
-              <h2>{t("title.palette")}</h2>
-            </div>
-            <button className="btn btn--primary" onClick={randomize}>
-              <DiceIcon /> {t("action.random")} <kbd>R</kbd>
-            </button>
-          </div>
-
-          <div className="harmony-chips">
-            {HARMONIES.map((item) => (
-              <span className="chip-wrap" key={item.id}>
-                <button
-                  className={`chip ${harmony === item.id ? "chip--active" : ""}`}
-                  onClick={() => setHarmony(item.id)}
-                  aria-describedby={`chip-tip-${item.id}`}
-                >
-                  {t(item.labelKey)}
-                </button>
-                <span
-                  className="chip-tooltip"
-                  id={`chip-tip-${item.id}`}
-                  role="tooltip"
-                >
-                  <strong>
-                    {t(item.labelKey)} · {t(item.hintKey)}
-                  </strong>
-                  {t(item.descKey)}
-                </span>
+              <span className="eyebrow">
+                {mode === "photo" ? t("section.photo") : t("section.harmony")}
               </span>
-            ))}
-          </div>
-
-          <div className="swatches">
-            {paletteHex.map((color, index) => (
+              <h2>{mode === "photo" ? t("title.photo") : t("title.palette")}</h2>
+            </div>
+            <div className="section-head__tools">
               <div
-                className="swatch"
-                key={`${index}-${color}`}
-                style={{ background: color, color: readableTextColor(color) }}
+                className="mode-switch"
+                role="tablist"
+                aria-label={t("mode.label")}
               >
                 <button
-                  className="swatch__main"
-                  onClick={() => setHsl(palette[index])}
-                  title={t("swatch.setBase")}
+                  type="button"
+                  role="tab"
+                  id="tab-harmony"
+                  aria-selected={mode === "harmony"}
+                  aria-controls="panel-harmony"
+                  className={`mode-switch__btn ${mode === "harmony" ? "is-active" : ""}`}
+                  onClick={() => setMode("harmony")}
                 >
-                  <span className="swatch__index">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="swatch__info">
-                    <strong>{color}</strong>
-                    <small>{formatRgb(hslToRgb(palette[index]))}</small>
-                  </span>
+                  {t("mode.harmony")}
                 </button>
                 <button
-                  className="swatch__copy"
-                  onClick={() => void copyText(color, t("toast.copied", { hex: color }))}
-                  title={t("swatch.copy")}
+                  type="button"
+                  role="tab"
+                  id="tab-photo"
+                  aria-selected={mode === "photo"}
+                  aria-controls="panel-photo"
+                  className={`mode-switch__btn ${mode === "photo" ? "is-active" : ""}`}
+                  onClick={() => setMode("photo")}
                 >
-                  <CopyIcon />
+                  {t("mode.photo")}
                 </button>
               </div>
-            ))}
+              {mode === "harmony" && (
+                <button className="btn btn--primary" onClick={randomize}>
+                  <DiceIcon /> {t("action.random")} <kbd>R</kbd>
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="palette-note">
-            <SparkleIcon />
-            <span>
-              {t("palette.note", { scheme: t(harmonyLabelKey(harmony)) })}
-            </span>
+          <div
+            className="palette-panel"
+            id="panel-harmony"
+            role="tabpanel"
+            aria-labelledby="tab-harmony"
+            hidden={mode !== "harmony"}
+          >
+            <div className="harmony-chips">
+              {HARMONIES.map((item) => (
+                <span className="chip-wrap" key={item.id}>
+                  <button
+                    className={`chip ${harmony === item.id ? "chip--active" : ""}`}
+                    onClick={() => setHarmony(item.id)}
+                    aria-describedby={`chip-tip-${item.id}`}
+                  >
+                    {t(item.labelKey)}
+                  </button>
+                  <span
+                    className="chip-tooltip"
+                    id={`chip-tip-${item.id}`}
+                    role="tooltip"
+                  >
+                    <strong>
+                      {t(item.labelKey)} · {t(item.hintKey)}
+                    </strong>
+                    {t(item.descKey)}
+                  </span>
+                </span>
+              ))}
+            </div>
+
+            <div className="swatches">
+              {paletteHex.map((color, index) => (
+                <div
+                  className="swatch"
+                  key={`${index}-${color}`}
+                  style={{ background: color, color: readableTextColor(color) }}
+                >
+                  <button
+                    className="swatch__main"
+                    onClick={() => setHsl(palette[index])}
+                    title={t("swatch.setBase")}
+                  >
+                    <span className="swatch__index">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="swatch__info">
+                      <strong>{color}</strong>
+                      <small>{formatRgb(hslToRgb(palette[index]))}</small>
+                    </span>
+                  </button>
+                  <button
+                    className="swatch__copy"
+                    onClick={() => void copyText(color, t("toast.copied", { hex: color }))}
+                    title={t("swatch.copy")}
+                  >
+                    <CopyIcon />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="palette-note">
+              <SparkleIcon />
+              <span>
+                {t("palette.note", { scheme: t(harmonyLabelKey(harmony)) })}
+              </span>
+            </div>
+          </div>
+
+          <div
+            className="palette-panel"
+            id="panel-photo"
+            role="tabpanel"
+            aria-labelledby="tab-photo"
+            hidden={mode !== "photo"}
+          >
+            <PhotoPalette
+              image={photoImage}
+              palette={photoPalette}
+              count={photoCount}
+              active={mode === "photo"}
+              onImageLoaded={handlePhotoLoaded}
+              onImageClear={clearPhoto}
+              onCountChange={changePhotoCount}
+              onPickColor={pickPhotoColor}
+              onSave={savePhotoPalette}
+              onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
+            />
           </div>
 
           <div className="saved">
@@ -401,7 +583,11 @@ export default function App() {
                       ))}
                     </div>
                     <div className="saved-item__meta">
-                      <strong>{t(harmonyLabelKey(saved.harmony))}</strong>
+                      <strong>
+                        {saved.source === "photo"
+                          ? t("saved.photo")
+                          : t(harmonyLabelKey(saved.harmony ?? "complementary"))}
+                      </strong>
                       <small>{saved.colors.slice(0, 3).join(" · ")}</small>
                     </div>
                     <button

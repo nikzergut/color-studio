@@ -77,3 +77,23 @@ export function CheckIcon({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function PhotoIcon({ size = 17 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="8.5" cy="9.5" r="1.6" />
+      <path d="m4.5 17 4.2-4.2a2 2 0 0 1 2.8 0l2.1 2.1 1.8-1.8a2 2 0 0 1 2.8 0l1.3 1.3" />
+    </svg>
+  );
+}
+
+export function UploadIcon({ size = 17 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 16V4" />
+      <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      <path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" />
+    </svg>
+  );
+}
