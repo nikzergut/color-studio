@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish assets to (e.g. v0.1.0)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -54,8 +59,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Color Studio ${{ github.ref_name }}"
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: "Color Studio ${{ inputs.tag || github.ref_name }}"
           releaseBody: "See CHANGELOG.md for details."
           releaseDraft: false
           prerelease: false
