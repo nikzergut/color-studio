@@ -226,6 +226,8 @@ export function PhotoPalette({
                   className="photo-drop__image"
                   src={image.url}
                   alt={t("title.photo")}
+                  width={image.width}
+                  height={image.height}
                   draggable={false}
                   onClick={sampleColor}
                 />

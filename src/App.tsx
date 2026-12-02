@@ -306,6 +306,9 @@ export default function App() {
 
   return (
     <div className="app" style={themeStyle}>
+      <a className="skip-link" href="#main-content">
+        {t("a11y.skip")}
+      </a>
       <header className="topbar">
         <div className="brand">
           <div className="brand__mark" />
@@ -336,7 +339,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="layout">
+      <main className="layout" id="main-content">
         <section className="card editor">
           <div className="section-head">
             <span className="eyebrow">{t("section.color")}</span>

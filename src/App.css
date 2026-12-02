@@ -18,6 +18,25 @@ body {
   color: #eef1f7;
 }
 
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent, #6ea8fe);
+  color: #0a0c12;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+}
+
 button,
 input {
   font: inherit;
@@ -96,6 +115,7 @@ input:focus-visible,
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .brand p {
@@ -245,6 +265,7 @@ kbd {
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .section-head--row h2 {
@@ -1111,6 +1132,7 @@ kbd {
   margin: 0;
   font-size: 13px;
   font-weight: 650;
+  text-wrap: balance;
 }
 
 .saved__head span {

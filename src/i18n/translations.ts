@@ -1,5 +1,6 @@
 export const ru = {
   "app.title": "Color Studio — гармонии цвета",
+  "a11y.skip": "К содержимому",
   "brand.subtitle": "Гармонии цвета для дизайна",
 
   "language.switch": "Язык интерфейса",
@@ -114,6 +115,7 @@ export type TranslationKey = keyof typeof ru;
 
 export const en: Record<TranslationKey, string> = {
   "app.title": "Color Studio — color harmonies",
+  "a11y.skip": "Skip to content",
   "brand.subtitle": "Color harmonies for design",
 
   "language.switch": "Interface language",
