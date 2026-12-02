@@ -11,13 +11,10 @@ import { ColorWheel } from "./components/ColorWheel";
 import { SvSquare } from "./components/SvSquare";
 import { Slider } from "./components/Slider";
 import { PhotoPalette } from "./components/PhotoPalette";
-import {
-  BookmarkIcon,
-  DiceIcon,
-  ExportIcon,
-} from "./components/Icons";
+import { DiceIcon } from "./components/Icons";
 import { HarmonyPalettePanel } from "./components/HarmonyPalettePanel";
 import { SavedPalettesPanel } from "./components/SavedPalettesPanel";
+import { Topbar } from "./components/Topbar";
 import { useI18n } from "./i18n";
 import {
   contrastRatio,
@@ -45,7 +42,7 @@ import {
 } from "./lib/savedPalettes";
 import { createId, storageGet, storageSet } from "./lib/storage";
 import type { PhotoImage } from "./lib/image";
-import type { Language } from "./i18n";
+
 import "./App.css";
 
 const STORAGE = {
@@ -53,8 +50,6 @@ const STORAGE = {
   harmony: "color-studio:harmony",
   saved: "color-studio:saved",
 };
-
-const LANGUAGES: Language[] = ["ru", "en"];
 
 type PaletteMode = "harmony" | "photo";
 
@@ -68,7 +63,7 @@ function loadInitialHarmony(): HarmonyId {
 }
 
 export default function App() {
-  const { language, setLanguage, t } = useI18n();
+  const { t } = useI18n();
   const [hsl, setHsl] = useState<Hsl>(loadInitialHsl);
   const [harmony, setHarmony] = useState<HarmonyId>(loadInitialHarmony);
   const [savedPalettes, setSavedPalettes] = useState<SavedPalette[]>(() =>
@@ -277,35 +272,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         {t("a11y.skip")}
       </a>
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand__mark" />
-          <div>
-            <h1>Color Studio</h1>
-            <p>{t("brand.subtitle")}</p>
-          </div>
-        </div>
-        <div className="topbar__actions">
-          <div className="lang-switch" role="group" aria-label={t("language.switch")}>
-            {LANGUAGES.map((item) => (
-              <button
-                key={item}
-                className={`lang-switch__btn ${language === item ? "is-active" : ""}`}
-                onClick={() => setLanguage(item)}
-                aria-pressed={language === item}
-              >
-                {item.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <button className="btn btn--ghost" onClick={savePalette}>
-            <BookmarkIcon /> {t("action.save")}
-          </button>
-          <button className="btn btn--ghost" onClick={exportActiveCss}>
-            <ExportIcon /> {t("action.exportCss")}
-          </button>
-        </div>
-      </header>
+      <Topbar onSave={savePalette} onExport={exportActiveCss} />
 
       <main className="layout" id="main-content">
         <section className="card editor">
