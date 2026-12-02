@@ -2,11 +2,25 @@
   "name": "color-studio",
   "private": true,
   "version": "0.1.0",
+  "description": "Color picker and palette generator web/Tauri app",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikzergut/color-studio.git"
+  },
+  "homepage": "https://nikzergut.github.io/color-studio/",
+  "bugs": {
+    "url": "https://github.com/nikzergut/color-studio/issues"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "build:win": "tauri build --bundles nsis && node scripts/copy-windows-build.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "preview": "vite preview",
     "tauri": "tauri"

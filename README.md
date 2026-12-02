@@ -1,6 +1,13 @@
 # Color Studio
 
+[![Deploy to GitHub Pages](https://github.com/nikzergut/color-studio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/nikzergut/color-studio/actions/workflows/deploy-pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 Color Studio is a color picker and palette generator built with React, TypeScript, and Vite. It runs as a static web app and as a Tauri v2 desktop app.
+
+**[Live demo](https://nikzergut.github.io/color-studio/)**
+
+![Color Studio screenshot](public/screenshot.png)
 
 ## Features
 
@@ -37,6 +44,7 @@ The dev server starts at `http://localhost:1420`.
 |---|---|
 | `npm run dev` | Start the Vite dev server |
 | `npm run build` | Type-check and build the web app into `dist/` |
+| `npm run typecheck` | Run TypeScript type checking |
 | `npm test` | Run unit tests |
 | `npm run preview` | Preview the production build |
 | `npm run tauri dev` | Run the Tauri desktop app in development mode |
@@ -52,10 +60,16 @@ src/
   i18n/                   Russian/English translations and provider
 src-tauri/                Tauri configuration and Rust backend
 public/                   Static assets
+.github/workflows/        CI/CD workflows
 ```
 
-## Notes
+## Limitations
 
-- Saved palettes are stored in browser `localStorage`.
-- Clipboard support uses the Tauri clipboard plugin when available and falls back to browser APIs.
-- Photo palette extraction runs locally in the browser/app; images are not uploaded to a server.
+- Saved palettes are stored in browser `localStorage` (local to the current browser/profile).
+- Photo palette extraction keeps extracted colors, not the original uploaded image.
+- Clipboard uses the Tauri clipboard plugin when available and falls back to browser APIs.
+- Windows desktop builds require WebView2 (usually preinstalled on Windows 10/11).
+
+## License
+
+[MIT](./LICENSE)

@@ -524,6 +524,7 @@ export default function App() {
                     className="swatch__copy"
                     onClick={() => void copyText(color, t("toast.copied", { hex: color }))}
                     title={t("swatch.copy")}
+                    aria-label={t("swatch.copy")}
                   >
                     <CopyIcon />
                   </button>
@@ -588,6 +589,7 @@ export default function App() {
                       className="icon-btn"
                       onClick={() => loadPalette(saved)}
                       title={t("action.load")}
+                      aria-label={t("action.load")}
                     >
                       <CheckIcon />
                     </button>
@@ -597,6 +599,7 @@ export default function App() {
                         setSavedPalettes((items) => items.filter((item) => item.id !== saved.id))
                       }
                       title={t("action.delete")}
+                      aria-label={t("action.delete")}
                     >
                       <TrashIcon />
                     </button>
@@ -610,7 +613,7 @@ export default function App() {
 
       <footer className="footer">
         <span>{t("footer.brand")}</span>
-        <span>{t("footer.hint", { key: "R" })}</span>
+        {mode === "harmony" && <span>{t("footer.hint", { key: "R" })}</span>}
       </footer>
 
       <div

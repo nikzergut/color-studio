@@ -9,6 +9,8 @@ const base = (size: number) => ({
   strokeWidth: 1.8,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
+  "aria-hidden": true as const,
+  focusable: "false" as const,
 });
 
 export function DiceIcon({ size = 18 }: IconProps) {

@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a problem with Color Studio
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide steps, sample input, or an image if relevant.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser/OS/app version.
+      placeholder: "Chrome 145, Windows 11 / Tauri app 0.1.0"
+    validations:
+      required: false

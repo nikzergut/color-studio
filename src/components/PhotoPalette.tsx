@@ -50,6 +50,7 @@ export function PhotoPalette({
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -115,6 +116,21 @@ export function PhotoPalette({
     void handleFile(event.dataTransfer.files?.[0]);
   };
 
+  useEffect(() => {
+    setCursor(image ? { x: 0.5, y: 0.5 } : null);
+  }, [image]);
+
+  const pickAtNormalized = (nx: number, ny: number) => {
+    if (!image) return;
+    const px = Math.min(image.width - 1, Math.max(0, Math.floor(nx * image.width)));
+    const py = Math.min(image.height - 1, Math.max(0, Math.floor(ny * image.height)));
+    const offset = (py * image.width + px) * 4;
+    const data = image.data.data;
+    onPickColor(
+      rgbToHex({ r: data[offset], g: data[offset + 1], b: data[offset + 2] }),
+    );
+  };
+
   const sampleColor = (event: ReactMouseEvent<HTMLImageElement>) => {
     if (!image) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -131,14 +147,27 @@ export function PhotoPalette({
     const y = event.clientY - rect.top - (rect.height - height) / 2;
     if (x < 0 || y < 0 || x > width || y > height) return;
 
-    const px = Math.min(image.width - 1, Math.floor((x / width) * image.width));
-    const py = Math.min(image.height - 1, Math.floor((y / height) * image.height));
-    const offset = (py * image.width + px) * 4;
-    const data = image.data.data;
+    pickAtNormalized(x / width, y / height);
+  };
 
-    onPickColor(
-      rgbToHex({ r: data[offset], g: data[offset + 1], b: data[offset + 2] }),
-    );
+  const handleImageKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!image) return;
+    const step = event.shiftKey ? 0.1 : 0.02;
+    const current = cursor ?? { x: 0.5, y: 0.5 };
+    const next = { ...current };
+    if (event.key === "ArrowLeft") next.x = Math.max(0, current.x - step);
+    else if (event.key === "ArrowRight") next.x = Math.min(1, current.x + step);
+    else if (event.key === "ArrowUp") next.y = Math.max(0, current.y - step);
+    else if (event.key === "ArrowDown") next.y = Math.min(1, current.y + step);
+    else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      pickAtNormalized(current.x, current.y);
+      return;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    setCursor(next);
   };
 
   return (
@@ -159,7 +188,12 @@ export function PhotoPalette({
         <div
           className={`photo-drop${image ? " photo-drop--filled" : ""}${dragging ? " is-dragging" : ""}`}
           {...(image
-            ? {}
+            ? {
+                tabIndex: 0,
+                role: "group",
+                "aria-label": t("photo.pickHint"),
+                onKeyDown: handleImageKeyDown,
+              }
             : {
                 role: "button",
                 tabIndex: 0,
@@ -184,13 +218,25 @@ export function PhotoPalette({
         >
           {image ? (
             <>
-              <img
-                className="photo-drop__image"
-                src={image.url}
-                alt={t("title.photo")}
-                draggable={false}
-                onClick={sampleColor}
-              />
+              <div
+                className="photo-drop__frame"
+                style={{ aspectRatio: `${image.width} / ${image.height}` }}
+              >
+                <img
+                  className="photo-drop__image"
+                  src={image.url}
+                  alt={t("title.photo")}
+                  draggable={false}
+                  onClick={sampleColor}
+                />
+                {cursor && (
+                  <span
+                    className="photo-drop__cursor"
+                    style={{ left: `${cursor.x * 100}%`, top: `${cursor.y * 100}%` }}
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
               <span className="photo-drop__hint">{t("photo.pickHint")}</span>
             </>
           ) : (

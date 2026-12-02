@@ -33,3 +33,6 @@ audit/
 # Local agent/tooling artifacts
 .agents/
 skills-lock.json
+
+# Build artifacts / binaries
+build/
