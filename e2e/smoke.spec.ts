@@ -74,4 +74,25 @@ test.describe("Color Studio smoke", () => {
       expect(nextHex).not.toBe(firstHex);
     }).toPass({ timeout: 3000 });
   });
+
+  test("copies first swatch and shows toast", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".swatch__copy").first().click();
+    await expect(page.getByRole("status")).toContainText(/copied|скопирован/i);
+  });
+
+  test("save, load, delete a saved palette", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Save|Сохранить/i }).click();
+    const savedItem = page.locator(".saved-item").first();
+    await expect(savedItem).toBeVisible();
+    await savedItem
+      .getByRole("button", { name: /Load palette|Загрузить палитру/i })
+      .click();
+    await expect(page.locator(".saved-item")).toHaveCount(1);
+    await savedItem
+      .getByRole("button", { name: /Delete palette|Удалить палитру/i })
+      .click();
+    await expect(page.locator(".saved-item")).toHaveCount(0);
+  });
 });
