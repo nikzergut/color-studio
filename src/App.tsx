@@ -12,13 +12,12 @@ import { Slider } from "./components/Slider";
 import { PhotoPalette } from "./components/PhotoPalette";
 import {
   BookmarkIcon,
-  CheckIcon,
   CopyIcon,
   DiceIcon,
   ExportIcon,
   SparkleIcon,
-  TrashIcon,
 } from "./components/Icons";
+import { SavedPalettesPanel } from "./components/SavedPalettesPanel";
 import { useI18n } from "./i18n";
 import {
   contrastRatio,
@@ -564,53 +563,13 @@ export default function App() {
             />
           </div>
 
-          <div className="saved">
-            <div className="saved__head">
-              <h3>{t("saved.title")}</h3>
-              <span>{savedPalettes.length}</span>
-            </div>
-            {savedPalettes.length === 0 ? (
-              <p className="saved__empty">{t("saved.empty")}</p>
-            ) : (
-              <div className="saved__list">
-                {savedPalettes.map((saved) => (
-                  <div className="saved-item" key={saved.id}>
-                    <div className="saved-item__colors">
-                      {saved.colors.map((color, index) => (
-                        <span key={`${saved.id}-${index}`} style={{ background: color }} />
-                      ))}
-                    </div>
-                    <div className="saved-item__meta">
-                      <strong>
-                        {saved.source === "photo"
-                          ? t("saved.photo")
-                          : t(harmonyLabelKey(saved.harmony ?? "complementary"))}
-                      </strong>
-                      <small>{saved.colors.slice(0, 3).join(" · ")}</small>
-                    </div>
-                    <button
-                      className="icon-btn"
-                      onClick={() => loadPalette(saved)}
-                      title={t("action.load")}
-                      aria-label={t("action.load")}
-                    >
-                      <CheckIcon />
-                    </button>
-                    <button
-                      className="icon-btn icon-btn--danger"
-                      onClick={() =>
-                        setSavedPalettes((items) => items.filter((item) => item.id !== saved.id))
-                      }
-                      title={t("action.delete")}
-                      aria-label={t("action.delete")}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <SavedPalettesPanel
+            palettes={savedPalettes}
+            onLoad={loadPalette}
+            onDelete={(id) =>
+              setSavedPalettes((items) => items.filter((item) => item.id !== id))
+            }
+          />
         </section>
       </main>
 
