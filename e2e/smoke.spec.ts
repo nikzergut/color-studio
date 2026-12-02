@@ -172,6 +172,26 @@ test.describe("Color Studio smoke", () => {
     );
   });
 
+  test("photo mode shows empty-state toasts for save/export", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .getByRole("tab", { name: /Photo|Фото|Из фото|From photo/i })
+      .click();
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /Save|Сохранить/i })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      /Load a photo first|Сначала загрузите фото/i,
+    );
+    await page.getByRole("button", { name: /Export CSS|CSS/i }).click();
+    await expect(page.getByRole("status")).toContainText(
+      /Load a photo first|Сначала загрузите фото/i,
+    );
+  });
+
   test("skip link moves focus to main content", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
