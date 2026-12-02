@@ -1,4 +1,4 @@
-import { clamp, rgbToHex, type Rgb } from "./color";
+import { clamp, type Rgb, rgbToHex } from "./color";
 
 export type Oklab = { L: number; a: number; b: number };
 
@@ -26,9 +26,15 @@ export function rgbToOklab({ r, g, b }: Rgb): Oklab {
   const lg = linearize(g);
   const lb = linearize(b);
 
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  const l = Math.cbrt(
+    0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb,
+  );
+  const m = Math.cbrt(
+    0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb,
+  );
+  const s = Math.cbrt(
+    0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb,
+  );
 
   return {
     L: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
@@ -44,9 +50,16 @@ export function oklabToRgb({ L, a, b }: Oklab): Rgb {
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
   return {
-    r: Math.round(delinearize(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s) * 255),
-    g: Math.round(delinearize(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s) * 255),
-    b: Math.round(delinearize(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s) * 255),
+    r: Math.round(
+      delinearize(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s) * 255,
+    ),
+    g: Math.round(
+      delinearize(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s) *
+        255,
+    ),
+    b: Math.round(
+      delinearize(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s) * 255,
+    ),
   };
 }
 

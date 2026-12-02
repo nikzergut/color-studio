@@ -1,4 +1,4 @@
-import { normalizeHue, type Hsl } from "./color";
+import { type Hsl, normalizeHue } from "./color";
 import { HARMONIES, type HarmonyId } from "./harmonies";
 
 export type SavedPalette = {
@@ -91,7 +91,9 @@ function normalizeSavedPalette(value: unknown): SavedPalette | null {
 
   const base = normalizeBase(value.base);
   const shares =
-    source === "photo" ? normalizeShares(value.shares, colors.length) : undefined;
+    source === "photo"
+      ? normalizeShares(value.shares, colors.length)
+      : undefined;
 
   return {
     id,

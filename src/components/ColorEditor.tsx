@@ -3,11 +3,11 @@ import {
   contrastRatio,
   formatHsl,
   formatRgb,
+  type Hsl,
   hslToHex,
   hsvToHsl,
-  readableTextColor,
-  type Hsl,
   type Rgb,
+  readableTextColor,
 } from "../lib/color";
 import { ColorWheel } from "./ColorWheel";
 import { Slider } from "./Slider";
@@ -61,11 +61,16 @@ export function ColorEditor({
               }))
             }
           />
-          <div className="preview" style={{ background: hex, color: readableTextColor(hex) }}>
+          <div
+            className="preview"
+            style={{ background: hex, color: readableTextColor(hex) }}
+          >
             <span className="preview__label">{t("preview.label")}</span>
             <strong className="preview__sample">Aa</strong>
             <span className="preview__contrast">
-              {t("preview.contrast", { value: contrastRatio(hex, "#FFFFFF").toFixed(1) })}
+              {t("preview.contrast", {
+                value: contrastRatio(hex, "#FFFFFF").toFixed(1),
+              })}
             </span>
           </div>
         </div>

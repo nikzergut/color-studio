@@ -42,10 +42,14 @@ export function SvSquare({ hue, saturation, value, onChange }: Props) {
           const step = event.shiftKey ? 10 : 1;
           if (!event.key.startsWith("Arrow")) return;
           event.preventDefault();
-          if (event.key === "ArrowLeft") onChange(clamp(saturation - step, 0, 100), value);
-          if (event.key === "ArrowRight") onChange(clamp(saturation + step, 0, 100), value);
-          if (event.key === "ArrowUp") onChange(saturation, clamp(value + step, 0, 100));
-          if (event.key === "ArrowDown") onChange(saturation, clamp(value - step, 0, 100));
+          if (event.key === "ArrowLeft")
+            onChange(clamp(saturation - step, 0, 100), value);
+          if (event.key === "ArrowRight")
+            onChange(clamp(saturation + step, 0, 100), value);
+          if (event.key === "ArrowUp")
+            onChange(saturation, clamp(value + step, 0, 100));
+          if (event.key === "ArrowDown")
+            onChange(saturation, clamp(value - step, 0, 100));
         }}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

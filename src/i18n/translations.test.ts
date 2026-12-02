@@ -17,14 +17,20 @@ describe("dictionaries", () => {
 
 describe("translate", () => {
   it("substitutes parameters", () => {
-    expect(translate("ru", "toast.copied", { hex: "#FFF" })).toBe("#FFF скопирован");
-    expect(translate("en", "toast.copied", { hex: "#FFF" })).toBe("#FFF copied");
+    expect(translate("ru", "toast.copied", { hex: "#FFF" })).toBe(
+      "#FFF скопирован",
+    );
+    expect(translate("en", "toast.copied", { hex: "#FFF" })).toBe(
+      "#FFF copied",
+    );
     expect(translate("en", "footer.hint", { key: "R" })).toBe(
       "Tip: press R for a random palette",
     );
   });
 
   it("leaves unknown placeholders untouched", () => {
-    expect(translate("en", "toast.copied", { other: "x" })).toBe("{hex} copied");
+    expect(translate("en", "toast.copied", { other: "x" })).toBe(
+      "{hex} copied",
+    );
   });
 });

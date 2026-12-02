@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { normalizeSavedPalettes, type SavedPalette } from "../lib/savedPalettes";
+import {
+  normalizeSavedPalettes,
+  type SavedPalette,
+} from "../lib/savedPalettes";
 import { storageGet, storageSet } from "../lib/storage";
 
 const STORAGE_KEY = "color-studio:saved";

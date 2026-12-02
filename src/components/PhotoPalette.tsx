@@ -1,14 +1,14 @@
 import {
+  type DragEvent as ReactDragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   useCallback,
   useEffect,
   useRef,
   useState,
-  type DragEvent as ReactDragEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useI18n } from "../i18n";
-import { rgbToHex, type Rgb } from "../lib/color";
+import { type Rgb, rgbToHex } from "../lib/color";
 import { loadImageFile, type PhotoImage } from "../lib/image";
 import type { PaletteColor } from "../lib/imagePalette";
 import {
@@ -122,8 +122,14 @@ export function PhotoPalette({
 
   const pickAtNormalized = (nx: number, ny: number) => {
     if (!image) return;
-    const px = Math.min(image.width - 1, Math.max(0, Math.floor(nx * image.width)));
-    const py = Math.min(image.height - 1, Math.max(0, Math.floor(ny * image.height)));
+    const px = Math.min(
+      image.width - 1,
+      Math.max(0, Math.floor(nx * image.width)),
+    );
+    const py = Math.min(
+      image.height - 1,
+      Math.max(0, Math.floor(ny * image.height)),
+    );
     const offset = (py * image.width + px) * 4;
     const data = image.data.data;
     onPickColor(
@@ -185,6 +191,7 @@ export function PhotoPalette({
       />
 
       <div className={`photo-work${image ? " photo-work--split" : ""}`}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: filled state is a keyboard-navigable color picker region */}
         <div
           className={`photo-drop${image ? " photo-drop--filled" : ""}${dragging ? " is-dragging" : ""}`}
           {...(image
@@ -211,7 +218,10 @@ export function PhotoPalette({
             setDragging(true);
           }}
           onDragLeave={(event) => {
-            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+            if (
+              event.currentTarget.contains(event.relatedTarget as Node | null)
+            )
+              return;
             setDragging(false);
           }}
           onDrop={handleDrop}
@@ -222,6 +232,7 @@ export function PhotoPalette({
                 className="photo-drop__frame"
                 style={{ aspectRatio: `${image.width} / ${image.height}` }}
               >
+                {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard picking is handled by the focusable parent container */}
                 <img
                   className="photo-drop__image"
                   src={image.url}
@@ -234,7 +245,10 @@ export function PhotoPalette({
                 {cursor && (
                   <span
                     className="photo-drop__cursor"
-                    style={{ left: `${cursor.x * 100}%`, top: `${cursor.y * 100}%` }}
+                    style={{
+                      left: `${cursor.x * 100}%`,
+                      top: `${cursor.y * 100}%`,
+                    }}
                     aria-hidden="true"
                   />
                 )}
@@ -257,10 +271,16 @@ export function PhotoPalette({
         </div>
 
         {palette.length > 0 && (
-          <div className="photo-list" aria-label={t("title.photo")}>
+          // biome-ignore lint/a11y/useSemanticElements: keeping div to avoid CSS list reset churn
+          <div className="photo-list" role="list" aria-label={t("title.photo")}>
             {palette.map(({ hex, share }, index) => (
-              <div className="photo-row" key={`${index}-${hex}`}>
+              <div
+                className="photo-row"
+                // biome-ignore lint/suspicious/noArrayIndexKey: palette color+index is stable within extracted palette
+                key={`${index}-${hex}`}
+              >
                 <button
+                  type="button"
                   className="photo-row__main"
                   onClick={() => onPickColor(hex)}
                   title={t("swatch.setBase")}
@@ -278,6 +298,7 @@ export function PhotoPalette({
                   )}
                 </button>
                 <button
+                  type="button"
                   className="photo-row__copy"
                   onClick={() => onCopy(hex)}
                   title={t("swatch.copy")}
@@ -311,7 +332,9 @@ export function PhotoPalette({
             <strong>{count}</strong>
           </label>
         ) : palette.length === 0 ? (
-          <span className="photo-controls__hint">{t("photo.emptyPalette")}</span>
+          <span className="photo-controls__hint">
+            {t("photo.emptyPalette")}
+          </span>
         ) : null}
 
         <div className="photo-actions">

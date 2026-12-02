@@ -1,5 +1,5 @@
-import { useI18n } from "../i18n";
 import type { Language } from "../i18n";
+import { useI18n } from "../i18n";
 import { BookmarkIcon, ExportIcon } from "./Icons";
 
 const LANGUAGES: Language[] = ["ru", "en"];
@@ -22,9 +22,15 @@ export function Topbar({ onSave, onExport }: Props) {
         </div>
       </div>
       <div className="topbar__actions">
-        <div className="lang-switch" role="group" aria-label={t("language.switch")}>
+        {/* biome-ignore lint/a11y/useSemanticElements: group role is intentional for this toggle set */}
+        <div
+          className="lang-switch"
+          role="group"
+          aria-label={t("language.switch")}
+        >
           {LANGUAGES.map((item) => (
             <button
+              type="button"
               key={item}
               className={`lang-switch__btn ${language === item ? "is-active" : ""}`}
               onClick={() => setLanguage(item)}
@@ -34,10 +40,10 @@ export function Topbar({ onSave, onExport }: Props) {
             </button>
           ))}
         </div>
-        <button className="btn btn--ghost" onClick={onSave}>
+        <button type="button" className="btn btn--ghost" onClick={onSave}>
           <BookmarkIcon /> {t("action.save")}
         </button>
-        <button className="btn btn--ghost" onClick={onExport}>
+        <button type="button" className="btn btn--ghost" onClick={onExport}>
           <ExportIcon /> {t("action.exportCss")}
         </button>
       </div>

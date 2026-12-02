@@ -25,7 +25,8 @@ export const ru = {
   "mode.photo": "Из фото",
 
   "photo.emptyTitle": "Перетащите фото сюда",
-  "photo.emptyHint": "Или нажмите, чтобы выбрать файл. Подойдут PNG, JPG, WebP и GIF.",
+  "photo.emptyHint":
+    "Или нажмите, чтобы выбрать файл. Подойдут PNG, JPG, WebP и GIF.",
   "photo.pasteHint": "Можно вставить из буфера обмена: Ctrl+V",
   "photo.upload": "Выбрать фото",
   "photo.replace": "Другое фото",
@@ -61,7 +62,8 @@ export const ru = {
   "swatch.copy": "Копировать HEX",
 
   "saved.title": "Сохранённые палитры",
-  "saved.empty": "Пока пусто. Нажмите «Сохранить», чтобы добавить текущую палитру.",
+  "saved.empty":
+    "Пока пусто. Нажмите «Сохранить», чтобы добавить текущую палитру.",
   "saved.photo": "Из фото",
 
   "footer.brand": "Color Studio · Tauri",
@@ -239,6 +241,6 @@ export function translate(
   const template = dictionaries[language][key];
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
+    Object.hasOwn(params, name) ? String(params[name]) : match,
   );
 }

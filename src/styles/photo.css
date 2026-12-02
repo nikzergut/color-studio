@@ -20,7 +20,9 @@
   justify-content: center;
   overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .photo-work {
@@ -121,17 +123,20 @@
   color: #8e97ac;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-
-.photo-row:hover .photo-row__copy,
-.photo-row__copy:focus-visible {
-  opacity: 1;
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .photo-row__copy:hover {
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
+}
+
+.photo-row__copy:focus-visible,
+.photo-row:hover .photo-row__copy {
+  opacity: 1;
 }
 
 .photo-drop.is-dragging {
@@ -167,7 +172,9 @@
   border: 2px solid #fff;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 

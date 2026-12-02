@@ -26,7 +26,11 @@ export function SavedPalettesPanel({ palettes, onLoad, onDelete }: Props) {
             <div className="saved-item" key={saved.id}>
               <div className="saved-item__colors">
                 {saved.colors.map((color, index) => (
-                  <span key={`${saved.id}-${index}`} style={{ background: color }} />
+                  <span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: palette colors are positional
+                    key={`${saved.id}-${index}`}
+                    style={{ background: color }}
+                  />
                 ))}
               </div>
               <div className="saved-item__meta">
@@ -38,6 +42,7 @@ export function SavedPalettesPanel({ palettes, onLoad, onDelete }: Props) {
                 <small>{saved.colors.slice(0, 3).join(" · ")}</small>
               </div>
               <button
+                type="button"
                 className="icon-btn"
                 onClick={() => onLoad(saved)}
                 title={t("action.load")}
@@ -46,6 +51,7 @@ export function SavedPalettesPanel({ palettes, onLoad, onDelete }: Props) {
                 <CheckIcon />
               </button>
               <button
+                type="button"
                 className="icon-btn icon-btn--danger"
                 onClick={() => onDelete(saved.id)}
                 title={t("action.delete")}

@@ -19,7 +19,9 @@
   opacity: 0;
   transform: translate(-50%, 14px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .toast--visible {

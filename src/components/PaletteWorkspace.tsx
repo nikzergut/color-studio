@@ -4,8 +4,8 @@ import type { HarmonyId } from "../lib/harmonies";
 import type { PhotoImage } from "../lib/image";
 import type { PaletteColor } from "../lib/imagePalette";
 import type { SavedPalette } from "../lib/savedPalettes";
-import { DiceIcon } from "./Icons";
 import { HarmonyPalettePanel } from "./HarmonyPalettePanel";
+import { DiceIcon } from "./Icons";
 import { PhotoPalette } from "./PhotoPalette";
 import { SavedPalettesPanel } from "./SavedPalettesPanel";
 
@@ -23,7 +23,10 @@ type Props = {
   photoImage: PhotoImage | null;
   photoPalette: PaletteColor[];
   photoCount: number;
-  onPhotoLoaded: (image: PhotoImage, pixels: { r: number; g: number; b: number }[]) => void;
+  onPhotoLoaded: (
+    image: PhotoImage,
+    pixels: { r: number; g: number; b: number }[],
+  ) => void;
   onPhotoClear: () => void;
   onPhotoCountChange: (count: number) => void;
   onPhotoPickColor: (hex: string) => void;
@@ -68,7 +71,11 @@ export function PaletteWorkspace({
           <h2>{mode === "photo" ? t("title.photo") : t("title.palette")}</h2>
         </div>
         <div className="section-head__tools">
-          <div className="mode-switch" role="tablist" aria-label={t("mode.label")}>
+          <div
+            className="mode-switch"
+            role="tablist"
+            aria-label={t("mode.label")}
+          >
             <button
               type="button"
               role="tab"
@@ -93,7 +100,11 @@ export function PaletteWorkspace({
             </button>
           </div>
           {mode === "harmony" && (
-            <button className="btn btn--primary" onClick={onRandomize}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={onRandomize}
+            >
               <DiceIcon /> {t("action.random")} <kbd>R</kbd>
             </button>
           )}

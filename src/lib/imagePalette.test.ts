@@ -3,9 +3,9 @@ import { hexToRgb, type Rgb } from "./color";
 import {
   extractPalette,
   oklabToRgb,
+  type PaletteColor,
   rgbToOklab,
   samplePixels,
-  type PaletteColor,
 } from "./imagePalette";
 
 const CLOSE = 2;
@@ -26,7 +26,10 @@ function pixelsOf(entries: Array<{ hex: string; weight: number }>): Rgb[] {
   return pixels;
 }
 
-function findColor(palette: PaletteColor[], hex: string): PaletteColor | undefined {
+function findColor(
+  palette: PaletteColor[],
+  hex: string,
+): PaletteColor | undefined {
   const expected = hexToRgb(hex);
   if (!expected) return undefined;
   return palette.find(({ hex: actual }) => {
@@ -41,13 +44,19 @@ function findColor(palette: PaletteColor[], hex: string): PaletteColor | undefin
 }
 
 describe("OKLab", () => {
-  it.each(["#FF0000", "#00FF00", "#0000FF", "#123456", "#FFFFFF", "#000000", "#ABCDEF"])(
-    "round-trips %s",
-    (hex) => {
-      const rgb = hexToRgb(hex)!;
-      expectRgbClose(oklabToRgb(rgbToOklab(rgb)), rgb);
-    },
-  );
+  it.each([
+    "#FF0000",
+    "#00FF00",
+    "#0000FF",
+    "#123456",
+    "#FFFFFF",
+    "#000000",
+    "#ABCDEF",
+  ])("round-trips %s", (hex) => {
+    const rgb = hexToRgb(hex);
+    if (!rgb) throw new Error("expected rgb");
+    expectRgbClose(oklabToRgb(rgbToOklab(rgb)), rgb);
+  });
 
   it("keeps lightness ordered", () => {
     expect(rgbToOklab({ r: 0, g: 0, b: 0 }).L).toBeCloseTo(0);
@@ -61,10 +70,7 @@ describe("OKLab", () => {
 describe("samplePixels", () => {
   it("skips fully transparent pixels", () => {
     const data = new Uint8ClampedArray([
-      255, 0, 0, 255,
-      0, 255, 0, 255,
-      0, 0, 255, 0,
-      255, 255, 255, 255,
+      255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 0, 255, 255, 255, 255,
     ]);
     expect(samplePixels(data)).toEqual([
       { r: 255, g: 0, b: 0 },
@@ -109,7 +115,10 @@ describe("extractPalette", () => {
     expect(findColor(palette, "#FF0000")).toBeDefined();
     expect(findColor(palette, "#00FF00")).toBeDefined();
     expect(findColor(palette, "#0000FF")).toBeDefined();
-    expect(palette.reduce((sum, color) => sum + color.share, 0)).toBeCloseTo(1, 5);
+    expect(palette.reduce((sum, color) => sum + color.share, 0)).toBeCloseTo(
+      1,
+      5,
+    );
   });
 
   it("is deterministic for the same image", () => {
@@ -133,7 +142,10 @@ describe("extractPalette", () => {
   });
 
   it("returns a single color for a flat image", () => {
-    const palette = extractPalette(pixelsOf([{ hex: "#7F5AF0", weight: 50 }]), 6);
+    const palette = extractPalette(
+      pixelsOf([{ hex: "#7F5AF0", weight: 50 }]),
+      6,
+    );
     expect(palette).toHaveLength(1);
     expect(palette[0].share).toBeCloseTo(1);
     expect(findColor(palette, "#7F5AF0")).toBeDefined();

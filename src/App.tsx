@@ -1,35 +1,29 @@
 ﻿import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useMemo,
   useState,
-  type CSSProperties,
 } from "react";
-import { copyToClipboard } from "./lib/clipboard";
-import { useToast } from "./hooks/useToast";
-import { usePhotoPalette } from "./hooks/usePhotoPalette";
-import { useSavedPalettes } from "./hooks/useSavedPalettes";
 import { ColorEditor } from "./components/ColorEditor";
 import { PaletteWorkspace } from "./components/PaletteWorkspace";
 import { Topbar } from "./components/Topbar";
+import { usePhotoPalette } from "./hooks/usePhotoPalette";
+import { useSavedPalettes } from "./hooks/useSavedPalettes";
+import { useToast } from "./hooks/useToast";
 import { useI18n } from "./i18n";
+import { copyToClipboard } from "./lib/clipboard";
 import {
+  type Hsl,
   hexToHsl,
   hslToHex,
   hslToHsv,
   hslToRgb,
   randomHsl,
   readableTextColor,
-  type Hsl,
 } from "./lib/color";
-import {
-  generatePalette,
-  type HarmonyId,
-} from "./lib/harmonies";
-import {
-  normalizeHarmony,
-  type SavedPalette,
-} from "./lib/savedPalettes";
+import { generatePalette, type HarmonyId } from "./lib/harmonies";
+import { normalizeHarmony, type SavedPalette } from "./lib/savedPalettes";
 import { createId, storageGet, storageSet } from "./lib/storage";
 
 import "./App.css";
@@ -48,7 +42,9 @@ function loadInitialHsl(): Hsl {
 }
 
 function loadInitialHarmony(): HarmonyId {
-  return normalizeHarmony(storageGet<unknown>(STORAGE.harmony, "complementary"));
+  return normalizeHarmony(
+    storageGet<unknown>(STORAGE.harmony, "complementary"),
+  );
 }
 
 export default function App() {
@@ -95,7 +91,7 @@ export default function App() {
   const randomize = useCallback(() => {
     setHsl(randomHsl());
     showToast(t("toast.random"));
-  }, [t]);
+  }, [showToast, t]);
 
   function commitHex() {
     const parsed = hexToHsl(hexInput);
@@ -109,7 +105,8 @@ export default function App() {
 
   function saveHarmonyPalette() {
     const duplicate = savedPalettes.some(
-      (item) => item.harmony === harmony && item.colors.join() === paletteHex.join(),
+      (item) =>
+        item.harmony === harmony && item.colors.join() === paletteHex.join(),
     );
     if (duplicate) {
       showToast(t("toast.duplicate"));
@@ -262,9 +259,10 @@ export default function App() {
           savedPalettes={savedPalettes}
           onLoadPalette={loadPalette}
           onDeletePalette={removePalette}
-          onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
+          onCopy={(color) =>
+            void copyText(color, t("toast.copied", { hex: color }))
+          }
         />
-
       </main>
 
       <footer className="footer">
@@ -283,4 +281,3 @@ export default function App() {
     </div>
   );
 }
-

@@ -22,6 +22,8 @@
     "build:win": "tauri build --bundles nsis && node scripts/copy-windows-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "lint": "biome check src",
+    "lint:fix": "biome check --write src",
     "preview": "vite preview",
     "tauri": "tauri"
   },
@@ -31,6 +33,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
     "@tauri-apps/cli": "^2",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",

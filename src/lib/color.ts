@@ -177,7 +177,8 @@ export function contrastRatio(a: string, b: string): number {
 
 /** Возвращает более контрастный из двух цветов текста для заданного фона. */
 export function readableTextColor(background: string): string {
-  return contrastRatio(background, "#FFFFFF") >= contrastRatio(background, "#101423")
+  return contrastRatio(background, "#FFFFFF") >=
+    contrastRatio(background, "#101423")
     ? "#FFFFFF"
     : "#101423";
 }

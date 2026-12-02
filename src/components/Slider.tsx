@@ -7,7 +7,14 @@ type Props = {
   onChange: (value: number) => void;
 };
 
-export function Slider({ label, value, max, display, gradient, onChange }: Props) {
+export function Slider({
+  label,
+  value,
+  max,
+  display,
+  gradient,
+  onChange,
+}: Props) {
   return (
     <label className="slider">
       <span className="slider__top">

@@ -7,10 +7,10 @@ import {
   hslToHsv,
   hsvToHsl,
   normalizeHue,
+  type Rgb,
   randomHsl,
   readableTextColor,
   rgbToHex,
-  type Rgb,
 } from "./color";
 
 const samples = [
@@ -46,7 +46,11 @@ describe("HEX", () => {
   it.each(samples)("round-trips through HSL: %s", (hex) => {
     const hsl = hexToHsl(hex);
     expect(hsl).not.toBeNull();
-    expectRgbClose(hexToRgb(hslToHex(hsl!))!, hexToRgb(hex)!);
+    if (!hsl) return;
+    const roundTripped = hexToRgb(hslToHex(hsl));
+    const original = hexToRgb(hex);
+    if (!roundTripped || !original) throw new Error("expected rgb");
+    expectRgbClose(roundTripped, original);
   });
 });
 
@@ -68,10 +72,10 @@ describe("HSL / HSV", () => {
       { h: 0, s: 0, l: 50 },
     ]) {
       const restored = hsvToHsl(hslToHsv(hsl));
-      expectRgbClose(
-        hexToRgb(hslToHex(restored))!,
-        hexToRgb(hslToHex(hsl))!,
-      );
+      const restoredRgb = hexToRgb(hslToHex(restored));
+      const originalRgb = hexToRgb(hslToHex(hsl));
+      if (!restoredRgb || !originalRgb) throw new Error("expected rgb");
+      expectRgbClose(restoredRgb, originalRgb);
     }
   });
 

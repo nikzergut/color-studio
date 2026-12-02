@@ -1,5 +1,5 @@
-import { clamp, normalizeHue, type Hsl } from "./color";
 import type { TranslationKey } from "../i18n/translations";
+import { clamp, type Hsl, normalizeHue } from "./color";
 
 export type HarmonyId =
   | "complementary"
@@ -106,7 +106,13 @@ export function generatePalette(base: Hsl, harmony: HarmonyId): Hsl[] {
     case "split": {
       const left = rotate(base, 150);
       const right = rotate(base, 210);
-      return [base, left, right, lighten(left, 16), desaturate(lighten(right, 10), 14)];
+      return [
+        base,
+        left,
+        right,
+        lighten(left, 16),
+        desaturate(lighten(right, 10), 14),
+      ];
     }
     case "analogous": {
       return [
@@ -120,13 +126,31 @@ export function generatePalette(base: Hsl, harmony: HarmonyId): Hsl[] {
     case "triadic": {
       const second = rotate(base, 120);
       const third = rotate(base, 240);
-      return [base, second, third, lighten(second, 16), desaturate(lighten(third, 12), 12)];
+      return [
+        base,
+        second,
+        third,
+        lighten(second, 16),
+        desaturate(lighten(third, 12), 12),
+      ];
     }
     case "tetradic": {
-      return [base, rotate(base, 60), rotate(base, 180), rotate(base, 240), lighten(base, 18)];
+      return [
+        base,
+        rotate(base, 60),
+        rotate(base, 180),
+        rotate(base, 240),
+        lighten(base, 18),
+      ];
     }
     case "square": {
-      return [base, rotate(base, 90), rotate(base, 180), rotate(base, 270), desaturate(base, 30)];
+      return [
+        base,
+        rotate(base, 90),
+        rotate(base, 180),
+        rotate(base, 270),
+        desaturate(base, 30),
+      ];
     }
     case "monochromatic":
       return monoSteps(base);
@@ -134,4 +158,5 @@ export function generatePalette(base: Hsl, harmony: HarmonyId): Hsl[] {
 }
 
 export const harmonyLabelKey = (id: HarmonyId): TranslationKey =>
-  HARMONIES.find((harmony) => harmony.id === id)?.labelKey ?? "harmony.complementary.label";
+  HARMONIES.find((harmony) => harmony.id === id)?.labelKey ??
+  "harmony.complementary.label";

@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n";
-import { formatRgb, hslToRgb, readableTextColor, type Hsl } from "../lib/color";
-import { HARMONIES, harmonyLabelKey, type HarmonyId } from "../lib/harmonies";
+import { formatRgb, type Hsl, hslToRgb, readableTextColor } from "../lib/color";
+import { HARMONIES, type HarmonyId, harmonyLabelKey } from "../lib/harmonies";
 import { CopyIcon, SparkleIcon } from "./Icons";
 
 type Props = {
@@ -28,6 +28,7 @@ export function HarmonyPalettePanel({
         {HARMONIES.map((item) => (
           <span className="chip-wrap" key={item.id}>
             <button
+              type="button"
               className={`chip ${harmony === item.id ? "chip--active" : ""}`}
               onClick={() => onHarmonyChange(item.id)}
               aria-describedby={`chip-tip-${item.id}`}
@@ -52,21 +53,26 @@ export function HarmonyPalettePanel({
         {paletteHex.map((color, index) => (
           <div
             className="swatch"
+            // biome-ignore lint/suspicious/noArrayIndexKey: color+index is stable for this small palette list
             key={`${index}-${color}`}
             style={{ background: color, color: readableTextColor(color) }}
           >
             <button
+              type="button"
               className="swatch__main"
               onClick={() => onPickBase(palette[index])}
               title={t("swatch.setBase")}
             >
-              <span className="swatch__index">{String(index + 1).padStart(2, "0")}</span>
+              <span className="swatch__index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <span className="swatch__info">
                 <strong>{color}</strong>
                 <small>{formatRgb(hslToRgb(palette[index]))}</small>
               </span>
             </button>
             <button
+              type="button"
               className="swatch__copy"
               onClick={() => onCopy(color)}
               title={t("swatch.copy")}
@@ -80,7 +86,9 @@ export function HarmonyPalettePanel({
 
       <div className="palette-note">
         <SparkleIcon />
-        <span>{t("palette.note", { scheme: t(harmonyLabelKey(harmony)) })}</span>
+        <span>
+          {t("palette.note", { scheme: t(harmonyLabelKey(harmony)) })}
+        </span>
       </div>
     </>
   );

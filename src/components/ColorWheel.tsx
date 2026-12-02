@@ -100,7 +100,11 @@ export function ColorWheel({ hue, color, onChange }: Props) {
       />
       <span
         className="wheel__handle"
-        style={{ left: `${handleX}%`, top: `${handleY}%`, background: hslToHex({ h: hue, s: 100, l: 50 }) }}
+        style={{
+          left: `${handleX}%`,
+          top: `${handleY}%`,
+          background: hslToHex({ h: hue, s: 100, l: 50 }),
+        }}
       />
       <div className="wheel__center" style={{ background: color }}>
         <span>{t("wheel.selected")}</span>

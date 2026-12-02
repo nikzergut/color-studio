@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { hexToHsl, type Hsl, type Rgb } from "../lib/color";
-import { extractPalette, type PaletteColor } from "../lib/imagePalette";
-import type { PhotoImage } from "../lib/image";
 import type { TranslationKey } from "../i18n";
+import { type Hsl, hexToHsl, type Rgb } from "../lib/color";
+import type { PhotoImage } from "../lib/image";
+import { extractPalette, type PaletteColor } from "../lib/imagePalette";
 
 type Options = {
   onPickBase: (hsl: Hsl) => void;

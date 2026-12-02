@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { normalizeHue, type Hsl } from "./color";
+import { type Hsl, normalizeHue } from "./color";
 import {
   generatePalette,
   HARMONIES,
-  harmonyLabelKey,
   type HarmonyId,
+  harmonyLabelKey,
 } from "./harmonies";
 
 const base: Hsl = { h: 210, s: 75, l: 55 };
@@ -44,7 +44,9 @@ describe("generatePalette", () => {
 
   it("keeps the base color in the palette", () => {
     for (const id of ids) {
-      expect(generatePalette(base, id).some((color) => color.h === base.h)).toBe(true);
+      expect(
+        generatePalette(base, id).some((color) => color.h === base.h),
+      ).toBe(true);
     }
   });
 
@@ -55,7 +57,9 @@ describe("generatePalette", () => {
 
   it("rotates square palettes by 90 degrees", () => {
     const palette = generatePalette(base, "square");
-    expect(palette.slice(0, 4).map((color) => color.h)).toEqual([210, 300, 30, 120]);
+    expect(palette.slice(0, 4).map((color) => color.h)).toEqual([
+      210, 300, 30, 120,
+    ]);
   });
 
   it("uses five lightness steps for monochrome", () => {
