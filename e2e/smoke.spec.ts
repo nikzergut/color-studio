@@ -129,4 +129,12 @@ test.describe("Color Studio smoke", () => {
     await expect(page.locator(".photo-row")).toHaveCount(0);
     await expect(page.locator('input[type="file"]')).toHaveCount(1);
   });
+
+  test("export CSS copies variables and shows toast", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Export CSS|CSS/i }).click();
+    await expect(page.getByRole("status")).toContainText(
+      /CSS variables copied|CSS-переменные скопированы/i,
+    );
+  });
 });

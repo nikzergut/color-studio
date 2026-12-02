@@ -24,6 +24,7 @@
     "test": "vitest run",
     "lint": "biome check src e2e playwright.config.ts",
     "lint:fix": "biome check --write src e2e playwright.config.ts",
+    "check": "biome check src e2e playwright.config.ts && tsc --noEmit && vitest run",
     "test:e2e": "playwright test",
     "preview": "vite preview",
     "tauri": "tauri"
