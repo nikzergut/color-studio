@@ -33,6 +33,10 @@ export function SvSquare({ hue, saturation, value, onChange }: Props) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(saturation)}
+        aria-valuetext={t("sv.valuetext", {
+          s: Math.round(saturation),
+          v: Math.round(value),
+        })}
         tabIndex={0}
         onKeyDown={(event) => {
           const step = event.shiftKey ? 10 : 1;

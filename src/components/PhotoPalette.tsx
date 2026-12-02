@@ -46,9 +46,17 @@ export function PhotoPalette({
 }: Props) {
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const openPicker = () => inputRef.current?.click();
 
@@ -64,11 +72,12 @@ export function PhotoPalette({
       setLoading(true);
       try {
         const loaded = await loadImageFile(file);
+        if (!mountedRef.current) return;
         onImageLoaded(loaded.image, loaded.pixels);
       } catch {
-        setError(t("photo.errorRead"));
+        if (mountedRef.current) setError(t("photo.errorRead"));
       } finally {
-        setLoading(false);
+        if (mountedRef.current) setLoading(false);
       }
     },
     [onImageLoaded, t],
@@ -90,6 +99,7 @@ export function PhotoPalette({
 
   useEffect(() => {
     if (!active) return;
+    // Prevent the browser from navigating to a dropped file outside the drop zone.
     const prevent = (event: DragEvent) => event.preventDefault();
     window.addEventListener("dragover", prevent);
     window.addEventListener("drop", prevent);
