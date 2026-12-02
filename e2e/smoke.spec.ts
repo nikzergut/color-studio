@@ -95,4 +95,38 @@ test.describe("Color Studio smoke", () => {
       .click();
     await expect(page.locator(".saved-item")).toHaveCount(0);
   });
+
+  test("invalid HEX shows error toast", async ({ page }) => {
+    await page.goto("/");
+    const hexInput = page.getByRole("textbox", { name: "HEX" });
+    await hexInput.fill("#ZZZZZZ");
+    await hexInput.press("Enter");
+    await expect(page.getByRole("status")).toContainText(
+      /Invalid HEX|Неверный HEX/i,
+    );
+  });
+
+  test("duplicate save shows toast", async ({ page }) => {
+    await page.goto("/");
+    const saveButton = page.getByRole("button", { name: /Save|Сохранить/i });
+    await saveButton.click();
+    await saveButton.click();
+    await expect(page.getByRole("status")).toContainText(
+      /already saved|уже сохранена/i,
+    );
+  });
+
+  test("photo clear returns to upload state", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("tab", { name: /Photo|Фото|Из фото|From photo/i })
+      .click();
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles(path.resolve("e2e/fixtures/sample.png"));
+    await expect(page.locator(".photo-row")).toHaveCount(4, { timeout: 10000 });
+    await page.getByRole("button", { name: /Remove|Убрать/i }).click();
+    await expect(page.locator(".photo-row")).toHaveCount(0);
+    await expect(page.locator('input[type="file"]')).toHaveCount(1);
+  });
 });
