@@ -36,3 +36,8 @@ skills-lock.json
 
 # Build artifacts / binaries
 build/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
