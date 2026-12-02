@@ -156,4 +156,49 @@ test.describe("Color Studio smoke", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status")).toContainText(/base color|выбран/i);
   });
+
+  test("export CSS works in photo mode", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("tab", { name: /Photo|Фото|Из фото|From photo/i })
+      .click();
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles(path.resolve("e2e/fixtures/sample.png"));
+    await expect(page.locator(".photo-row")).toHaveCount(4, { timeout: 10000 });
+    await page.getByRole("button", { name: /Export CSS|CSS/i }).click();
+    await expect(page.getByRole("status")).toContainText(
+      /CSS variables copied|CSS-переменные скопированы/i,
+    );
+  });
+
+  test("save and load a photo palette", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("tab", { name: /Photo|Фото|Из фото|From photo/i })
+      .click();
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles(path.resolve("e2e/fixtures/sample.png"));
+    await expect(page.locator(".photo-row")).toHaveCount(4, { timeout: 10000 });
+
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: /Save|Сохранить/i })
+      .click();
+    await expect(page.locator(".saved-item")).toHaveCount(1);
+
+    await page.getByRole("button", { name: /Remove|Убрать/i }).click();
+    await expect(page.locator(".photo-row")).toHaveCount(0);
+
+    await page
+      .locator(".saved-item")
+      .first()
+      .getByRole("button", { name: /Load palette|Загрузить палитру/i })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      /Photo palette loaded|Палитра из фото загружена/i,
+    );
+    await expect(page.locator(".photo-row")).toHaveCount(4);
+  });
 });
