@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local-only docs / agent files (not for GitHub)
+AGENTS.md
+PLAN.md
+BRIEF.md
+brief.md
+audit/
+
+# Local agent/tooling artifacts
+.agents/
+skills-lock.json
