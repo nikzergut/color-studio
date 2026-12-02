@@ -8,7 +8,7 @@ Color Studio is a color picker and palette generator built with React, TypeScrip
 
 **[Live demo](https://nikzergut.github.io/color-studio/)**
 
-![Color Studio screenshot](public/screenshot.png)
+![Color Studio demo](public/demo.gif)
 
 ## Features
 
