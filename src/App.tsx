@@ -10,10 +10,7 @@ import { useToast } from "./hooks/useToast";
 import { usePhotoPalette } from "./hooks/usePhotoPalette";
 import { useSavedPalettes } from "./hooks/useSavedPalettes";
 import { ColorEditor } from "./components/ColorEditor";
-import { PhotoPalette } from "./components/PhotoPalette";
-import { DiceIcon } from "./components/Icons";
-import { HarmonyPalettePanel } from "./components/HarmonyPalettePanel";
-import { SavedPalettesPanel } from "./components/SavedPalettesPanel";
+import { PaletteWorkspace } from "./components/PaletteWorkspace";
 import { Topbar } from "./components/Topbar";
 import { useI18n } from "./i18n";
 import {
@@ -245,95 +242,29 @@ export default function App() {
           onHexCommit={commitHex}
         />
 
-        <section className="card palette-card">
-          <div className="section-head section-head--row">
-            <div>
-              <span className="eyebrow">
-                {mode === "photo" ? t("section.photo") : t("section.harmony")}
-              </span>
-              <h2>{mode === "photo" ? t("title.photo") : t("title.palette")}</h2>
-            </div>
-            <div className="section-head__tools">
-              <div
-                className="mode-switch"
-                role="tablist"
-                aria-label={t("mode.label")}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-harmony"
-                  aria-selected={mode === "harmony"}
-                  aria-controls="panel-harmony"
-                  className={`mode-switch__btn ${mode === "harmony" ? "is-active" : ""}`}
-                  onClick={() => setMode("harmony")}
-                >
-                  {t("mode.harmony")}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-photo"
-                  aria-selected={mode === "photo"}
-                  aria-controls="panel-photo"
-                  className={`mode-switch__btn ${mode === "photo" ? "is-active" : ""}`}
-                  onClick={() => setMode("photo")}
-                >
-                  {t("mode.photo")}
-                </button>
-              </div>
-              {mode === "harmony" && (
-                <button className="btn btn--primary" onClick={randomize}>
-                  <DiceIcon /> {t("action.random")} <kbd>R</kbd>
-                </button>
-              )}
-            </div>
-          </div>
+        <PaletteWorkspace
+          mode={mode}
+          onModeChange={setMode}
+          harmony={harmony}
+          onHarmonyChange={setHarmony}
+          palette={palette}
+          paletteHex={paletteHex}
+          onPickBase={setHsl}
+          onRandomize={randomize}
+          photoImage={photoImage}
+          photoPalette={photoPalette}
+          photoCount={photoCount}
+          onPhotoLoaded={handlePhotoLoaded}
+          onPhotoClear={clearPhoto}
+          onPhotoCountChange={changePhotoCount}
+          onPhotoPickColor={pickPhotoColor}
+          onPhotoSave={savePhotoPalette}
+          savedPalettes={savedPalettes}
+          onLoadPalette={loadPalette}
+          onDeletePalette={removePalette}
+          onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
+        />
 
-          <div
-            className="palette-panel"
-            id="panel-harmony"
-            role="tabpanel"
-            aria-labelledby="tab-harmony"
-            hidden={mode !== "harmony"}
-          >
-            <HarmonyPalettePanel
-              harmony={harmony}
-              palette={palette}
-              paletteHex={paletteHex}
-              onHarmonyChange={setHarmony}
-              onPickBase={setHsl}
-              onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
-            />
-          </div>
-
-          <div
-            className="palette-panel"
-            id="panel-photo"
-            role="tabpanel"
-            aria-labelledby="tab-photo"
-            hidden={mode !== "photo"}
-          >
-            <PhotoPalette
-              image={photoImage}
-              palette={photoPalette}
-              count={photoCount}
-              active={mode === "photo"}
-              onImageLoaded={handlePhotoLoaded}
-              onImageClear={clearPhoto}
-              onCountChange={changePhotoCount}
-              onPickColor={pickPhotoColor}
-              onSave={savePhotoPalette}
-              onCopy={(color) => void copyText(color, t("toast.copied", { hex: color }))}
-            />
-          </div>
-
-          <SavedPalettesPanel
-            palettes={savedPalettes}
-            onLoad={loadPalette}
-            onDelete={removePalette}
-          />
-        </section>
       </main>
 
       <footer className="footer">
