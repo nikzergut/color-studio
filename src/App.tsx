@@ -5,7 +5,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { writeText as writeNativeText } from "@tauri-apps/plugin-clipboard-manager";
+import { copyToClipboard } from "./lib/clipboard";
+import { useToast } from "./hooks/useToast";
 import { ColorWheel } from "./components/ColorWheel";
 import { SvSquare } from "./components/SvSquare";
 import { Slider } from "./components/Slider";
@@ -82,7 +83,7 @@ export default function App() {
   const [photoPalette, setPhotoPalette] = useState<PaletteColor[]>([]);
   const [photoCount, setPhotoCount] = useState(6);
   const [hexInput, setHexInput] = useState(() => hslToHex(loadInitialHsl()));
-  const [toast, setToast] = useState<string | null>(null);
+  const { toast, showToast } = useToast();
 
   const hsv = useMemo(() => hslToHsv(hsl), [hsl]);
   const rgb = useMemo(() => hslToRgb(hsl), [hsl]);
@@ -99,47 +100,18 @@ export default function App() {
     const { url } = photoImage;
     return () => URL.revokeObjectURL(url);
   }, [photoImage]);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 1900);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {
-      let copied = false;
-      try {
-        // В Tauri это нативный буфер; в обычном браузере вызов упадёт — тогда используем веб-API.
-        await writeNativeText(text);
-        copied = true;
-      } catch {
-        try {
-          if (!navigator.clipboard?.writeText) throw new Error("no clipboard api");
-          await navigator.clipboard.writeText(text);
-          copied = true;
-        } catch {
-          try {
-            const field = document.createElement("textarea");
-            field.value = text;
-            field.style.position = "fixed";
-            field.style.opacity = "0";
-            document.body.appendChild(field);
-            field.select();
-            copied = document.execCommand("copy");
-            field.remove();
-          } catch {
-            copied = false;
-          }
-        }
-      }
-      setToast(copied ? message : t("toast.copyFailed"));
+      const copied = await copyToClipboard(text);
+      showToast(copied ? message : t("toast.copyFailed"));
     },
-    [t],
+    [showToast, t],
   );
 
   const randomize = useCallback(() => {
     setHsl(randomHsl());
-    setToast(t("toast.random"));
+    showToast(t("toast.random"));
   }, [t]);
 
   const handlePhotoLoaded = useCallback(
@@ -147,7 +119,7 @@ export default function App() {
       setPhotoImage(image);
       setPhotoPixels(pixels);
       setPhotoPalette(extractPalette(pixels, photoCount));
-      setToast(t("toast.photoReady"));
+      showToast(t("toast.photoReady"));
     },
     [photoCount, t],
   );
@@ -168,7 +140,7 @@ export default function App() {
   function pickPhotoColor(color: string) {
     const parsed = hexToHsl(color);
     if (parsed) setHsl(parsed);
-    setToast(t("toast.picked", { hex: color }));
+    showToast(t("toast.picked", { hex: color }));
   }
 
   function commitHex() {
@@ -177,7 +149,7 @@ export default function App() {
       setHsl(parsed);
     } else {
       setHexInput(hex);
-      setToast(t("toast.badHex"));
+      showToast(t("toast.badHex"));
     }
   }
 
@@ -186,7 +158,7 @@ export default function App() {
       (item) => item.harmony === harmony && item.colors.join() === paletteHex.join(),
     );
     if (duplicate) {
-      setToast(t("toast.duplicate"));
+      showToast(t("toast.duplicate"));
       return;
     }
     setSavedPalettes((items) => [
@@ -199,12 +171,12 @@ export default function App() {
       },
       ...items,
     ]);
-    setToast(t("toast.saved"));
+    showToast(t("toast.saved"));
   }
 
   function savePhotoPalette() {
     if (photoPalette.length === 0) {
-      setToast(t("toast.photoEmpty"));
+      showToast(t("toast.photoEmpty"));
       return;
     }
 
@@ -213,7 +185,7 @@ export default function App() {
       (item) => item.source === "photo" && item.colors.join() === colors.join(),
     );
     if (duplicate) {
-      setToast(t("toast.duplicate"));
+      showToast(t("toast.duplicate"));
       return;
     }
 
@@ -229,7 +201,7 @@ export default function App() {
       },
       ...items,
     ]);
-    setToast(t("toast.photoSaved"));
+    showToast(t("toast.photoSaved"));
   }
 
   function savePalette() {
@@ -242,7 +214,7 @@ export default function App() {
 
   function exportCss(colors: string[]) {
     if (colors.length === 0) {
-      setToast(t("toast.photoEmpty"));
+      showToast(t("toast.photoEmpty"));
       return;
     }
     const css = `:root {\n${colors.map((color, index) => `  --color-${index + 1}: ${color};`).join("\n")}\n}`;
@@ -269,7 +241,7 @@ export default function App() {
       );
       const base = saved.base ?? hexToHsl(saved.colors[0] ?? "");
       if (base) setHsl(base);
-      setToast(t("toast.photoLoaded"));
+      showToast(t("toast.photoLoaded"));
       return;
     }
 
@@ -277,7 +249,7 @@ export default function App() {
     if (base) setHsl(base);
     setHarmony(saved.harmony ?? "complementary");
     setMode("harmony");
-    setToast(t("toast.loaded"));
+    showToast(t("toast.loaded"));
   }
 
   useEffect(() => {
