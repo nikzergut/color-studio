@@ -137,4 +137,23 @@ test.describe("Color Studio smoke", () => {
       /CSS variables copied|CSS-переменные скопированы/i,
     );
   });
+
+  test("photo keyboard picking works", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("tab", { name: /Photo|Фото|Из фото|From photo/i })
+      .click();
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles(path.resolve("e2e/fixtures/sample.png"));
+    await expect(page.locator(".photo-row")).toHaveCount(4, { timeout: 10000 });
+
+    const photoArea = page.getByRole("group", {
+      name: /Click the photo|Кликните по фото/i,
+    });
+    await photoArea.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status")).toContainText(/base color|выбран/i);
+  });
 });
