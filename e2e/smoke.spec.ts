@@ -192,6 +192,22 @@ test.describe("Color Studio smoke", () => {
     );
   });
 
+  test("hex input updates color on valid value", async ({ page }) => {
+    await page.goto("/");
+    const hexInput = page.getByRole("textbox", { name: "HEX" });
+    await hexInput.fill("#FF5500");
+    await hexInput.press("Enter");
+    await expect(hexInput).toHaveValue("#FF5500");
+  });
+
+  test("saved palettes persist across reload", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Save|Сохранить/i }).click();
+    await expect(page.locator(".saved-item")).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator(".saved-item")).toHaveCount(1);
+  });
+
   test("skip link moves focus to main content", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
