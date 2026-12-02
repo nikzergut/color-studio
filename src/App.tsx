@@ -9,9 +9,7 @@ import { copyToClipboard } from "./lib/clipboard";
 import { useToast } from "./hooks/useToast";
 import { usePhotoPalette } from "./hooks/usePhotoPalette";
 import { useSavedPalettes } from "./hooks/useSavedPalettes";
-import { ColorWheel } from "./components/ColorWheel";
-import { SvSquare } from "./components/SvSquare";
-import { Slider } from "./components/Slider";
+import { ColorEditor } from "./components/ColorEditor";
 import { PhotoPalette } from "./components/PhotoPalette";
 import { DiceIcon } from "./components/Icons";
 import { HarmonyPalettePanel } from "./components/HarmonyPalettePanel";
@@ -19,14 +17,10 @@ import { SavedPalettesPanel } from "./components/SavedPalettesPanel";
 import { Topbar } from "./components/Topbar";
 import { useI18n } from "./i18n";
 import {
-  contrastRatio,
-  formatHsl,
-  formatRgb,
   hexToHsl,
   hslToHex,
   hslToHsv,
   hslToRgb,
-  hsvToHsl,
   randomHsl,
   readableTextColor,
   type Hsl,
@@ -240,94 +234,16 @@ export default function App() {
       <Topbar onSave={savePalette} onExport={exportActiveCss} />
 
       <main className="layout" id="main-content">
-        <section className="card editor">
-          <div className="section-head">
-            <span className="eyebrow">{t("section.color")}</span>
-            <h2>{t("title.colorWheel")}</h2>
-          </div>
-
-          <div className="picker">
-            <ColorWheel
-              hue={hsl.h}
-              color={hex}
-              onChange={(hue) => setHsl((current) => ({ ...current, h: hue }))}
-            />
-            <div className="picker__side">
-              <SvSquare
-                hue={hsl.h}
-                saturation={hsv.s}
-                value={hsv.v}
-                onChange={(saturation, value) =>
-                  setHsl((current) => ({
-                    ...hsvToHsl({ h: current.h, s: saturation, v: value }),
-                    h: current.h,
-                  }))
-                }
-              />
-              <div className="preview" style={{ background: hex, color: readableTextColor(hex) }}>
-                <span className="preview__label">{t("preview.label")}</span>
-                <strong className="preview__sample">Aa</strong>
-                <span className="preview__contrast">
-                  {t("preview.contrast", { value: contrastRatio(hex, "#FFFFFF").toFixed(1) })}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="sliders">
-            <Slider
-              label={t("slider.h")}
-              value={hsl.h}
-              max={360}
-              display={`${Math.round(hsl.h)}В°`}
-              gradient="linear-gradient(to right, #ff5252, #ffd152, #52ff68, #52e0ff, #5268ff, #d752ff, #ff5252)"
-              onChange={(hue) => setHsl((current) => ({ ...current, h: hue }))}
-            />
-            <Slider
-              label={t("slider.s")}
-              value={hsl.s}
-              max={100}
-              display={`${Math.round(hsl.s)}%`}
-              gradient={`linear-gradient(to right, ${hslToHex({ ...hsl, s: 0 })}, ${hslToHex({ ...hsl, s: 100 })})`}
-              onChange={(s) => setHsl((current) => ({ ...current, s }))}
-            />
-            <Slider
-              label={t("slider.l")}
-              value={hsl.l}
-              max={100}
-              display={`${Math.round(hsl.l)}%`}
-              gradient={`linear-gradient(to right, #000000, ${hslToHex({ ...hsl, l: 50 })}, #ffffff)`}
-              onChange={(l) => setHsl((current) => ({ ...current, l }))}
-            />
-          </div>
-
-          <div className="values">
-            <label className="hex-field">
-              <span>{t("field.hex")}</span>
-              <input
-                value={hexInput}
-                spellCheck={false}
-                maxLength={7}
-                onChange={(event) => setHexInput(event.target.value)}
-                onBlur={commitHex}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    commitHex();
-                    event.currentTarget.blur();
-                  }
-                }}
-              />
-            </label>
-            <div className="readout">
-              <span>{t("field.rgb")}</span>
-              <strong>{formatRgb(rgb)}</strong>
-            </div>
-            <div className="readout">
-              <span>{t("field.hsl")}</span>
-              <strong>{formatHsl(hsl)}</strong>
-            </div>
-          </div>
-        </section>
+        <ColorEditor
+          hsl={hsl}
+          hsv={hsv}
+          hex={hex}
+          rgb={rgb}
+          hexInput={hexInput}
+          onHslChange={setHsl}
+          onHexInputChange={setHexInput}
+          onHexCommit={commitHex}
+        />
 
         <section className="card palette-card">
           <div className="section-head section-head--row">
