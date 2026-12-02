@@ -22,8 +22,8 @@
     "build:win": "tauri build --bundles nsis && node scripts/copy-windows-build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "biome check src",
-    "lint:fix": "biome check --write src",
+    "lint": "biome check src e2e playwright.config.ts",
+    "lint:fix": "biome check --write src e2e playwright.config.ts",
     "test:e2e": "playwright test",
     "preview": "vite preview",
     "tauri": "tauri"
