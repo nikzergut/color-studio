@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useMemo,
@@ -7,6 +7,7 @@ import {
 } from "react";
 import { copyToClipboard } from "./lib/clipboard";
 import { useToast } from "./hooks/useToast";
+import { usePhotoPalette } from "./hooks/usePhotoPalette";
 import { ColorWheel } from "./components/ColorWheel";
 import { SvSquare } from "./components/SvSquare";
 import { Slider } from "./components/Slider";
@@ -28,20 +29,17 @@ import {
   randomHsl,
   readableTextColor,
   type Hsl,
-  type Rgb,
 } from "./lib/color";
 import {
   generatePalette,
   type HarmonyId,
 } from "./lib/harmonies";
-import { extractPalette, type PaletteColor } from "./lib/imagePalette";
 import {
   normalizeHarmony,
   normalizeSavedPalettes,
   type SavedPalette,
 } from "./lib/savedPalettes";
 import { createId, storageGet, storageSet } from "./lib/storage";
-import type { PhotoImage } from "./lib/image";
 
 import "./App.css";
 
@@ -70,12 +68,22 @@ export default function App() {
     normalizeSavedPalettes(storageGet<unknown>(STORAGE.saved, [])),
   );
   const [mode, setMode] = useState<PaletteMode>("harmony");
-  const [photoImage, setPhotoImage] = useState<PhotoImage | null>(null);
-  const [photoPixels, setPhotoPixels] = useState<Rgb[]>([]);
-  const [photoPalette, setPhotoPalette] = useState<PaletteColor[]>([]);
-  const [photoCount, setPhotoCount] = useState(6);
   const [hexInput, setHexInput] = useState(() => hslToHex(loadInitialHsl()));
   const { toast, showToast } = useToast();
+  const {
+    image: photoImage,
+    pixels: _photoPixels,
+    palette: photoPalette,
+    count: photoCount,
+    setImage: setPhotoImage,
+    setPixels: setPhotoPixels,
+    setPalette: setPhotoPalette,
+    setCount: setPhotoCount,
+    handleLoaded: handlePhotoLoaded,
+    clear: clearPhoto,
+    changeCount: changePhotoCount,
+    pickColor: pickPhotoColor,
+  } = usePhotoPalette({ onPickBase: setHsl, showToast, t });
 
   const hsv = useMemo(() => hslToHsv(hsl), [hsl]);
   const rgb = useMemo(() => hslToRgb(hsl), [hsl]);
@@ -87,11 +95,6 @@ export default function App() {
   useEffect(() => storageSet(STORAGE.color, hex), [hex]);
   useEffect(() => storageSet(STORAGE.harmony, harmony), [harmony]);
   useEffect(() => storageSet(STORAGE.saved, savedPalettes), [savedPalettes]);
-  useEffect(() => {
-    if (!photoImage) return;
-    const { url } = photoImage;
-    return () => URL.revokeObjectURL(url);
-  }, [photoImage]);
 
   const copyText = useCallback(
     async (text: string, message: string) => {
@@ -105,35 +108,6 @@ export default function App() {
     setHsl(randomHsl());
     showToast(t("toast.random"));
   }, [t]);
-
-  const handlePhotoLoaded = useCallback(
-    (image: PhotoImage, pixels: Rgb[]) => {
-      setPhotoImage(image);
-      setPhotoPixels(pixels);
-      setPhotoPalette(extractPalette(pixels, photoCount));
-      showToast(t("toast.photoReady"));
-    },
-    [photoCount, t],
-  );
-
-  function clearPhoto() {
-    setPhotoImage(null);
-    setPhotoPixels([]);
-    setPhotoPalette([]);
-  }
-
-  function changePhotoCount(next: number) {
-    setPhotoCount(next);
-    if (photoPixels.length > 0) {
-      setPhotoPalette(extractPalette(photoPixels, next));
-    }
-  }
-
-  function pickPhotoColor(color: string) {
-    const parsed = hexToHsl(color);
-    if (parsed) setHsl(parsed);
-    showToast(t("toast.picked", { hex: color }));
-  }
 
   function commitHex() {
     const parsed = hexToHsl(hexInput);
@@ -314,7 +288,7 @@ export default function App() {
               label={t("slider.h")}
               value={hsl.h}
               max={360}
-              display={`${Math.round(hsl.h)}°`}
+              display={`${Math.round(hsl.h)}В°`}
               gradient="linear-gradient(to right, #ff5252, #ffd152, #52ff68, #52e0ff, #5268ff, #d752ff, #ff5252)"
               onChange={(hue) => setHsl((current) => ({ ...current, h: hue }))}
             />
@@ -473,3 +447,4 @@ export default function App() {
     </div>
   );
 }
+
