@@ -172,6 +172,29 @@ test.describe("Color Studio smoke", () => {
     );
   });
 
+  test("skip link moves focus to main content", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", {
+      name: /Skip to content|К содержимому/i,
+    });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+  });
+
+  test("language switch updates UI", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "EN" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Color wheel" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "RU" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Цветовое колесо" }),
+    ).toBeVisible();
+  });
+
   test("save and load a photo palette", async ({ page }) => {
     await page.goto("/");
     await page

@@ -227,7 +227,7 @@ export default function App() {
       </a>
       <Topbar onSave={savePalette} onExport={exportActiveCss} />
 
-      <main className="layout" id="main-content">
+      <main className="layout" id="main-content" tabIndex={-1}>
         <ColorEditor
           hsl={hsl}
           hsv={hsv}

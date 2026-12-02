@@ -8,6 +8,10 @@
   align-items: stretch;
 }
 
+.layout:focus {
+  outline: none;
+}
+
 .card {
   min-height: 0;
   background: rgba(19, 22, 31, 0.86);
