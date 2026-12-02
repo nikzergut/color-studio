@@ -46,7 +46,11 @@ The dev server starts at `http://localhost:1420`.
 | `npm run dev` | Start the Vite dev server |
 | `npm run build` | Type-check and build the web app into `dist/` |
 | `npm run typecheck` | Run TypeScript type checking |
-| `npm test` | Run unit tests |
+| `npm run lint` | Lint source, e2e, and Playwright config with Biome |
+| `npm run lint:fix` | Auto-fix lint/format issues with Biome |
+| `npm test` | Run unit/component tests |
+| `npm run test:e2e` | Run Playwright smoke e2e tests |
+| `npm run check` | Run lint, typecheck, and unit tests |
 | `npm run preview` | Preview the production build |
 | `npm run tauri dev` | Run the Tauri desktop app in development mode |
 | `npm run build:win` | Build the Windows NSIS installer |

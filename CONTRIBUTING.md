@@ -16,9 +16,14 @@ npm run dev
 Before opening a pull request, run:
 
 ```bash
-npm run typecheck
-npm test
+npm run check
 npm run build
+```
+
+For end-to-end smoke tests, run:
+
+```bash
+npm run test:e2e
 ```
 
 ## Pull requests

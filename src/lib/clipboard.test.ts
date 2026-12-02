@@ -28,8 +28,9 @@ describe("copyToClipboard", () => {
       configurable: true,
     });
     // execCommand fallback
-    // @ts-expect-error - mock
-    document.execCommand = vi.fn(() => false);
+    document.execCommand = vi.fn(
+      () => false,
+    ) as unknown as typeof document.execCommand;
 
     await expect(copyToClipboard("x")).resolves.toBe(false);
   });
